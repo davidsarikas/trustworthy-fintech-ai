@@ -1,31 +1,81 @@
 # Trustworthy Fintech AI
 
-**Evaluated, human-in-the-loop AI agents, eval packs, skills and playbooks for regulated retail fintech** – brokers, wealth apps and financial super apps.
+**Evaluated, human-in-the-loop AI agents, eval packs, skills and playbooks for regulated retail fintech**: payment and FX apps, brokers, wealth apps and financial super apps.
 
-> 🚧 Pre-release (v0.0). Nothing here is ready to use yet. First release target: the Financial Promotions Reviewer.
+> **Fintech AI fails in two ways: it states numbers that aren't true, or it says things a regulator doesn't allow.** Everything here is built, and evaluated, against both.
+
+> Pre-release (v0.0). One resource works today: the [Quillfinch synthetic fintech dataset](datasets/quillfinch). Everything else is planned or in design; see [STATUS.md](STATUS.md). First release target: **v0.1 "Grounded Fintech Agent"**.
+
+---
+
+## Start here
+
+| You want to… | Start with | Status |
+|---|---|---|
+| Practise growth, commercial or experiment analysis on realistic fintech data with known answers | [Quillfinch dataset](datasets/quillfinch) | **Available** |
+| Connect Claude Code or Codex to that data | [`mcp/fintech-data`](mcp) | Planned (v0.1) |
+| Find out why a metric moved, with every number traceable | `growth-diagnosis` skill → `growth-analyst` agent | Planned (v0.1) |
+| Check that your agent isn't making numbers up | [Grounding check](evals) | Planned (v0.1) |
+| Review marketing copy against financial-promotion rules | [`finprom-reviewer`](agents/finprom-reviewer) | In design (v0.2) |
+
+## Try it now
+
+```bash
+git clone https://github.com/davidsarikas/trustworthy-fintech-ai.git
+cd trustworthy-fintech-ai
+python datasets/quillfinch/generate.py --seed 42    # stdlib only, about 3 s
+```
+
+You get a year of data from **Quillfinch**, a fictional UK/EU payments and FX app, with seven problems planted in it: a segment-level KYC collapse, a mix shift that looks like worse onboarding, a loss-making partner, a pricing leak, a fraud spike, a genuine A/B winner and a fake one. The answers are in its [data card](datasets/quillfinch/DATA_CARD.md), so you can check whether an analyst, human or AI, finds them.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph LAB[Fintech Product Lab]
+    D[(datasets/<br/>synthetic company)] --> M[mcp/<br/>read-only servers]
+    J[jurisdictions/<br/>rule packs] --> M
+  end
+  S[skills/<br/>the method] --> A[agents/<br/>skill + tools]
+  M --> A
+  A --> E[evals/<br/>grounding + citation checks]
+  E -->|evidence| P[playbook/<br/>decisions]
+```
+
+- **A skill is the method:** portable `SKILL.md` folders for Claude, Claude Code and Codex.
+- **An agent is a skill, plus read-only tools, plus an eval suite.** Agents draft and advise; people decide.
+- **Two signature checks.** The *grounding check* verifies that every number matches a tool result. The *citation check* verifies that every cited rule exists in a rule pack, quoted exactly.
 
 ## What's inside
-| Folder | What it will contain | Status |
+
+| Folder | Contents | Status |
 |---|---|---|
-| [`agents/finprom-reviewer`](agents/finprom-reviewer) | Reviews marketing copy against financial-promotion rules (UK FCA, EU/ESMA, UAE DFSA & VARA), cites the rule, suggests a fix, and always requires a human decision | in design |
-| [`agents/advice-boundary-guard`](agents/advice-boundary-guard) | Checks whether a fintech chatbot drifts into personalised investment advice or drops risk warnings | planned |
-| [`evals`](evals) | Eval packs and red-team scenarios for financial AI, with published results | planned |
-| [`skills`](skills) | Installable Agent Skills for fintech product leaders (Claude Code, Codex) | planned |
-| [`playbook`](playbook) | Original fintech product frameworks and templates | planned |
-| [`masterclasses`](masterclasses) | Hands-on lessons that each end in a working artefact | planned |
-| [`mcp`](mcp) | Read-only MCP server for looking up rules | planned |
-| [`jurisdictions`](jurisdictions) | Rule packs – fork the repo and add yours | planned |
+| [`datasets/quillfinch`](datasets/quillfinch) | Synthetic fintech company with documented, tested ground truth | Available |
+| [`mcp`](mcp) | Read-only MCP servers: fintech data first, rule lookup later | Planned |
+| [`skills`](skills) | Agent Skills: 0-to-1 bet memo, growth diagnosis, unit economics, experiment readout, fintech AI launch review, eval planning | Planned |
+| [`agents/finprom-reviewer`](agents/finprom-reviewer) | Reviews marketing copy against financial-promotion rules (UK FCA first), cites the rule, suggests a fix, and always requires a human decision | In design |
+| [`agents`](agents) | growth-analyst, commercial-analyst, and later advice-boundary-guard | Planned |
+| [`evals`](evals) | A minimal harness, the grounding check and the citation check, with published results | Planned |
+| [`playbook`](playbook) | Original fintech product frameworks: strategy on a page, decision records, operating cadence | Planned |
+| [`masterclasses`](masterclasses) | Hands-on lessons that each end in a working artefact | Planned |
+| [`jurisdictions`](jurisdictions) | Rule packs (UK FCA, EU ESMA, UAE DFSA, UAE VARA). Fork the repo and add yours. | Planned |
+
+Plan: [ROADMAP.md](ROADMAP.md) · strategy: [docs/strategy.md](docs/strategy.md) · decisions: [docs/adr](docs/adr)
 
 ## Principles
-- **Pick the problem before the model.** Every agent starts with a problem statement and an ROI case.
-- **Evals before launch.** Each release publishes pass rates, cost per task, latency and known failure modes.
-- **Humans own consequential decisions.** Agents draft; people approve.
-- **Synthetic data only, clearly labelled.** No customer or employer data.
+
+1. **Pick the problem before the model.** Every agent starts with a problem statement and an ROI case.
+2. **Numbers come from tools, not tokens.** Agents read figures from deterministic tools and cite them.
+3. **Evals before launch.** Thresholds are fixed before testing, and each release publishes pass rates, cost per task, latency and known failure modes.
+4. **Humans own consequential decisions.** Agents draft and are read-only by default; people approve.
+5. **Synthetic data only, clearly labelled.** No customer or employer data.
 
 ## Important
+
 This project is educational and does **not** provide legal, compliance, financial or investment advice. A tool finding no issues does not mean content is compliant.
 
-## Licence
-Code: Apache-2.0 (see [LICENSE](LICENSE)). Documentation and datasets: CC BY 4.0 unless stated otherwise.
+## Contributing and licence
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Code is under [Apache-2.0](LICENSE); documentation and datasets are under [CC BY 4.0](LICENSE-docs) unless stated otherwise.
 
 Built by [David Sarikas](https://github.com/davidsarikas).

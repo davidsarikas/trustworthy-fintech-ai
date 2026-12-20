@@ -1,0 +1,24 @@
+[project]
+name = "trustworthy-fintech-ai"
+version = "0.0.0"
+description = "Evaluated, human-in-the-loop AI agents, evals, skills and playbooks for regulated fintech."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+authors = [{ name = "David Sarikas" }]
+# Runtime deps (mcp, anthropic) arrive with the code that needs them.
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "ruff==0.17.8"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["datasets/quillfinch/out"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
