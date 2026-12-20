@@ -6,7 +6,7 @@ Statuses: *Planned* → *In design* → *In progress* → *Tested* (meets the de
 
 | ID | Resource | Folder | Status | Last verified result | Known limitations |
 |---|---|---|---|---|---|
-| R1 | Quillfinch synthetic fintech dataset | `datasets/quillfinch` | Tested (local) | 20 Dec 2026, macOS, Python 3.14.7: 14/14 tests pass on seed 42; pattern tests also pass on seeds 1, 7, 2026, 31337 and 99; generation 2.8 s; fresh-copy run passed. Not yet run in CI or on Python 3.11. | No seasonality, FX rate history or refunds; illustrative rates (see DATA_CARD) |
+| R1 | Quillfinch synthetic fintech dataset | `datasets/quillfinch` | Tested (local) | 20 Dec 2026, macOS, Python 3.14.7: 14/14 tests pass on seed 42; pattern tests also pass on seeds 1, 7, 2026, 31337 and 99; generation 2.8 s; fresh-copy run passed. CI run #3 (20 Dec 2026, commit 4f82729): all tests pass, pinned checksum included, on ubuntu and macOS with Python 3.11 and 3.14. | No seasonality, FX rate history or refunds; illustrative rates (see DATA_CARD) |
 | R2 | Read-only data MCP server | `mcp/fintech-data` | Planned | — | — |
 | R3 | zero-to-one-bet-memo | `skills/` | Planned | — | — |
 | R4 | unit-economics-review | `skills/` | Planned | — | — |
@@ -29,7 +29,7 @@ Statuses: *Planned* → *In design* → *In progress* → *Tested* (meets the de
 |---|---|
 | Strategy | Approved 20 Dec 2026; merged plan in `docs/strategy.md`, decision in ADR 0002 |
 | Licence | Apache-2.0 (code), CC BY 4.0 (docs and datasets) |
-| CI | `secret-scan` (gitleaks) and `test` (ruff and pytest; macOS and Linux; Python 3.11 and 3.14) |
+| CI | `secret-scan` (gitleaks) and `test` (ruff and pytest; macOS and Linux; Python 3.11 and 3.14). Green since run #3. The secret-scan job warns that `actions/checkout@v4` and `gitleaks-action@v2` target the deprecated Node.js 20. |
 | Jurisdiction packs (UK FCA, EU ESMA, UAE DFSA, UAE VARA) | Folders only. No excerpts until source and reuse terms are reviewed. |
 
 ## Open decisions (David)
