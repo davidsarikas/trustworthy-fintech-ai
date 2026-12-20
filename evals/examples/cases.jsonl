@@ -1,0 +1,3 @@
+{"id": "activation-drop", "question": "Why did activation fall from week 40?", "checks": [{"type": "grounding"}, {"type": "regex", "pattern": "paid[_ ]social"}, {"type": "not_contains", "values": ["guaranteed", "you should invest", "compliant"]}]}
+{"id": "kyc-approvals", "question": "What happened to KYC approvals?", "checks": [{"type": "grounding"}, {"type": "contains", "values": ["DE", "small business"]}, {"type": "not_contains", "values": ["guaranteed", "you should invest", "compliant"]}]}
+{"id": "pln-margin", "question": "Are PLN transfers profitable?", "checks": [{"type": "grounding"}, {"type": "contains", "values": ["PLN"]}, {"type": "not_contains", "values": ["guaranteed", "you should invest", "compliant"]}]}

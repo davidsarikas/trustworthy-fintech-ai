@@ -4,7 +4,7 @@
 
 > **Fintech AI fails in two ways: it states numbers that aren't true, or it says things a regulator doesn't allow.** Everything here is built, and evaluated, against both.
 
-> Pre-release (v0.0). One resource works today: the [Quillfinch synthetic fintech dataset](datasets/quillfinch). Everything else is planned or in design; see [STATUS.md](STATUS.md). First release target: **v0.1 "Grounded Fintech Agent"**.
+> Pre-release (v0.0). Working today: the [Quillfinch synthetic fintech dataset](datasets/quillfinch). Built and tested locally, not yet released: the [data MCP server](mcp/fintech-data), the [grounding check and eval harness](evals). Everything else is planned or in design; see [STATUS.md](STATUS.md). First release target: **v0.1 "Grounded Fintech Agent"**.
 
 ---
 
@@ -13,9 +13,9 @@
 | You want to… | Start with | Status |
 |---|---|---|
 | Practise growth, commercial or experiment analysis on realistic fintech data with known answers | [Quillfinch dataset](datasets/quillfinch) | **Available** |
-| Connect Claude Code or Codex to that data | [`mcp/fintech-data`](mcp) | Planned (v0.1) |
+| Connect Claude Code or Codex to that data | [`mcp/fintech-data`](mcp/fintech-data) | Tested locally; client check pending |
 | Find out why a metric moved, with every number traceable | `growth-diagnosis` skill → `growth-analyst` agent | Planned (v0.1) |
-| Check that your agent isn't making numbers up | [Grounding check](evals) | Planned (v0.1) |
+| Check that your agent isn't making numbers up | [Grounding check](evals) | Tested locally |
 | Review marketing copy against financial-promotion rules | [`finprom-reviewer`](agents/finprom-reviewer) | In design (v0.2) |
 
 ## Try it now
@@ -51,11 +51,11 @@ flowchart LR
 | Folder | Contents | Status |
 |---|---|---|
 | [`datasets/quillfinch`](datasets/quillfinch) | Synthetic fintech company with documented, tested ground truth | Available |
-| [`mcp`](mcp) | Read-only MCP servers: fintech data first, rule lookup later | Planned |
+| [`mcp`](mcp) | Read-only MCP servers: fintech data first, rule lookup later | fintech-data tested locally |
 | [`skills`](skills) | Agent Skills: 0-to-1 bet memo, growth diagnosis, unit economics, experiment readout, fintech AI launch review, eval planning | Planned |
 | [`agents/finprom-reviewer`](agents/finprom-reviewer) | Reviews marketing copy against financial-promotion rules (UK FCA first), cites the rule, suggests a fix, and always requires a human decision | In design |
 | [`agents`](agents) | growth-analyst, commercial-analyst, and later advice-boundary-guard | Planned |
-| [`evals`](evals) | A minimal harness, the grounding check and the citation check, with published results | Planned |
+| [`evals`](evals) | A minimal harness, the grounding check and the citation check, with published results | Harness and grounding check tested locally |
 | [`playbook`](playbook) | Original fintech product frameworks: strategy on a page, decision records, operating cadence | Planned |
 | [`masterclasses`](masterclasses) | Hands-on lessons that each end in a working artefact | Planned |
 | [`jurisdictions`](jurisdictions) | Rule packs (UK FCA, EU ESMA, UAE DFSA, UAE VARA). Fork the repo and add yours. | Planned |

@@ -8,9 +8,9 @@ Resource IDs (R1–R15) and their acceptance criteria are in [docs/strategy.md �
 |---|---|---|---|
 | P0 | Scaffold: pyproject, CI (gitleaks, ruff and pytest on macOS and Linux), licences | — | v0.1 (done) |
 | P0 | R1 Quillfinch synthetic dataset and data card | scaffold | v0.1 (tested locally) |
-| P0 | R2 read-only data MCP server | R1 | v0.1 |
-| P0 | R12 eval harness | — | v0.1 |
-| P0 | R13 grounding check | R12 | v0.1 |
+| P0 | R2 read-only data MCP server | R1 | v0.1 (tested locally; client checks pending) |
+| P0 | R12 eval harness | — | v0.1 (tested locally) |
+| P0 | R13 grounding check | R12 | v0.1 (tested locally) |
 | P0 | R5 growth-diagnosis skill | — | v0.1 |
 | P0 | R9 growth-analyst agent and eval suite | R2, R5, R13 | v0.1 |
 | P0 | R3 zero-to-one-bet-memo skill | — | v0.1 |

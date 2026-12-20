@@ -1,0 +1,400 @@
+#!/usr/bin/env python3
+"""Read-only MCP server over the Quillfinch synthetic dataset (R2).
+
+Three tools: describe_dataset, query_metric and funnel. Agents should take every number they
+quote from these tools. The dataset's injected patterns are never exposed here: they're the
+exam answers that evals check against.
+
+    python mcp/fintech-data/server.py                  # stdio transport
+    QUILLFINCH_DATA=/path/to/out python mcp/...        # another generated copy
+"""
+
+from __future__ import annotations
+
+import csv
+import os
+import sqlite3
+import threading
+from pathlib import Path
+from typing import Any
+
+from mcp.server import MCPServer
+from mcp.server.mcpserver.exceptions import ToolError
+from mcp.types import ToolAnnotations
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = Path(os.environ.get("QUILLFINCH_DATA", ROOT / "datasets" / "quillfinch" / "out"))
+WEEK0, LAST_WEEK = "2025-01-06", 51
+MAX_ROWS = 200
+
+COHORT, TXN = "cust", "txn"  # base tables built in _load()
+WEEK_BASIS = {COHORT: "signup cohort week", TXN: "transaction week"}
+
+# name: (base, value SQL, unit, definition, denominator SQL for n, extra WHERE)
+METRICS: dict[str, tuple[str, str, str, str, str, str]] = {
+    "signups": (COHORT, "COUNT(*)", "count", "Customers who signed up.", "COUNT(*)", ""),
+    "kyc_submit_rate": (
+        COHORT,
+        "AVG(submitted)",
+        "rate",
+        "kyc_submitted / signups.",
+        "COUNT(*)",
+        "",
+    ),
+    "kyc_approval_rate": (
+        COHORT,
+        "1.0 * SUM(approved) / NULLIF(SUM(submitted), 0)",
+        "rate",
+        "kyc_approved / kyc_submitted.",
+        "SUM(submitted)",
+        "",
+    ),
+    "deposit_rate": (
+        COHORT,
+        "1.0 * SUM(deposited) / NULLIF(SUM(approved), 0)",
+        "rate",
+        "first_deposit / kyc_approved.",
+        "SUM(approved)",
+        "",
+    ),
+    "first_transfer_rate": (
+        COHORT,
+        "1.0 * SUM(activated) / NULLIF(SUM(deposited), 0)",
+        "rate",
+        "first_transfer / first_deposit.",
+        "SUM(deposited)",
+        "",
+    ),
+    "activation_rate": (
+        COHORT,
+        "AVG(activated)",
+        "rate",
+        "first_transfer / signups (activated = made a first transfer).",
+        "COUNT(*)",
+        "",
+    ),
+    "activations": (
+        COHORT,
+        "SUM(activated)",
+        "count",
+        "Customers who made a first transfer.",
+        "COUNT(*)",
+        "",
+    ),
+    "acquisition_cost_gbp": (
+        COHORT,
+        "SUM(cac)",
+        "gbp",
+        "Total acquisition cost (cost per signup, by channel or partner).",
+        "COUNT(*)",
+        "",
+    ),
+    "cost_per_signup_gbp": (
+        COHORT,
+        "AVG(cac)",
+        "gbp",
+        "Mean acquisition cost per signup.",
+        "COUNT(*)",
+        "",
+    ),
+    "contribution_per_signup_gbp": (
+        COHORT,
+        "AVG(contribution)",
+        "gbp",
+        "Lifetime-to-date transaction contribution per signup "
+        "(excludes plan fees, float, disputes and acquisition "
+        "cost).",
+        "COUNT(*)",
+        "",
+    ),
+    "contribution_to_acquisition_cost": (
+        COHORT,
+        "SUM(contribution) / NULLIF(SUM(cac), 0)",
+        "ratio",
+        "Total transaction contribution / total acquisition cost. Below 1 = not yet paid back.",
+        "COUNT(*)",
+        "",
+    ),
+    "transactions": (TXN, "COUNT(*)", "count", "Number of transactions.", "COUNT(*)", ""),
+    "volume_gbp": (TXN, "SUM(amount)", "gbp", "Transaction volume.", "COUNT(*)", ""),
+    "revenue_gbp": (TXN, "SUM(revenue)", "gbp", "FX spread + fees + interchange.", "COUNT(*)", ""),
+    "cost_gbp": (
+        TXN,
+        "SUM(cost)",
+        "gbp",
+        "Liquidity, processing and scheme costs.",
+        "COUNT(*)",
+        "",
+    ),
+    "contribution_gbp": (TXN, "SUM(revenue - cost)", "gbp", "Revenue minus cost.", "COUNT(*)", ""),
+    "contribution_per_transaction_gbp": (
+        TXN,
+        "AVG(revenue - cost)",
+        "gbp",
+        "Mean revenue minus cost per transaction.",
+        "COUNT(*)",
+        "",
+    ),
+    "dispute_rate": (
+        TXN,
+        "AVG(disputed)",
+        "rate",
+        "Disputed card transactions / card transactions.",
+        "COUNT(*)",
+        "type = 'card_spend'",
+    ),
+    "dispute_cost_gbp": (
+        TXN,
+        "SUM(dispute_cost)",
+        "gbp",
+        "Lost dispute amounts plus chargeback fees (fees apply whether won or lost).",
+        "COUNT(*)",
+        "",
+    ),
+}
+CUSTOMER_DIMS = ("segment", "country", "channel", "partner_id", "plan")
+DIMS = {COHORT: CUSTOMER_DIMS, TXN: (*CUSTOMER_DIMS, "type", "corridor")}
+DECIMALS = {"rate": 4, "ratio": 4, "gbp": 2, "count": 0}
+
+_lock = threading.Lock()
+_con: sqlite3.Connection | None = None
+_values: dict[str, list[str]] = {}
+
+BUILD = f"""
+CREATE TABLE steps AS SELECT customer_id,
+  MAX(step = 'kyc_submitted') AS submitted, MAX(step = 'kyc_approved') AS approved,
+  MAX(step = 'first_deposit') AS deposited, MAX(step = 'first_transfer') AS activated
+  FROM onboarding_events GROUP BY customer_id;
+CREATE TABLE contrib AS SELECT customer_id,
+  SUM(fx_spread_gbp + fee_gbp + interchange_gbp - cost_gbp) AS contribution
+  FROM transactions GROUP BY customer_id;
+CREATE TABLE cust AS SELECT c.customer_id, c.signup_week AS week, c.segment, c.country,
+  c.channel, CASE c.partner_id WHEN '' THEN 'none' ELSE c.partner_id END AS partner_id, c.plan,
+  c.acquisition_cost_gbp AS cac, s.submitted, s.approved, s.deposited, s.activated,
+  COALESCE(k.contribution, 0) AS contribution
+  FROM customers c JOIN steps s USING (customer_id) LEFT JOIN contrib k USING (customer_id);
+CREATE TABLE txn AS SELECT
+  CAST((julianday(t.txn_date) - julianday('{WEEK0}')) / 7 AS INTEGER) AS week, t.type,
+  CASE t.corridor WHEN '' THEN 'none' ELSE t.corridor END AS corridor,
+  t.amount_gbp AS amount, t.fx_spread_gbp + t.fee_gbp + t.interchange_gbp AS revenue,
+  t.cost_gbp AS cost, d.dispute_id IS NOT NULL AS disputed,
+  COALESCE((d.outcome = 'lost') * d.amount_gbp + d.chargeback_fee_gbp, 0) AS dispute_cost,
+  c.segment, c.country, c.channel, c.partner_id, c.plan
+  FROM transactions t JOIN cust c USING (customer_id) LEFT JOIN disputes d USING (txn_id);
+"""
+
+
+def _load() -> sqlite3.Connection:
+    global _con
+    if _con is None:
+        if not (DATA_DIR / "customers.csv").exists():
+            raise ToolError(
+                f"No dataset at {DATA_DIR}. Run: python datasets/quillfinch/generate.py --seed 42"
+            )
+        con = sqlite3.connect(":memory:", check_same_thread=False)
+        for table in ("customers", "onboarding_events", "transactions", "disputes"):
+            with open(DATA_DIR / f"{table}.csv", newline="", encoding="utf-8") as f:
+                rows = csv.reader(f)
+                cols = next(rows)
+                kinds = [
+                    "REAL" if c.endswith("_gbp") else "INTEGER" if c == "signup_week" else "TEXT"
+                    for c in cols
+                ]
+                decl = ", ".join(f"{c} {k}" for c, k in zip(cols, kinds, strict=True))
+                con.execute(f"CREATE TABLE {table} ({decl})")
+                con.executemany(f"INSERT INTO {table} VALUES ({','.join('?' * len(cols))})", rows)
+        con.executescript(BUILD)
+        for dim in DIMS[TXN]:
+            table = TXN if dim in ("type", "corridor") else COHORT
+            q = f"SELECT DISTINCT {dim} FROM {table} ORDER BY 1"
+            _values[dim] = [r[0] for r in con.execute(q)]
+        _con = con
+    return _con
+
+
+def _query(sql: str, params: list) -> list[dict]:
+    with _lock:
+        cur = _load().execute(sql, params)
+        names = [d[0] for d in cur.description]
+        return [dict(zip(names, r, strict=True)) for r in cur.fetchall()]
+
+
+def _weeks(weeks: list[int] | None, name: str) -> list[int] | None:
+    if weeks is None:
+        return None
+    if len(weeks) != 2 or not 0 <= weeks[0] <= weeks[1] <= LAST_WEEK:
+        raise ToolError(f"{name} must be [first, last] with 0 <= first <= last <= {LAST_WEEK}.")
+    return list(weeks)
+
+
+def _run(metric, group_by, filters, weeks) -> list[dict]:
+    _load()  # filter validation below needs the dimension values
+    base, expr, unit, _, denom, extra = METRICS[metric]
+    where, params = [extra] if extra else [], []
+    for dim, values in (filters or {}).items():
+        if dim not in DIMS[base]:
+            raise ToolError(f"Can't filter {metric} by {dim!r}. Allowed: {', '.join(DIMS[base])}.")
+        values = [values] if isinstance(values, str) else list(values)
+        bad = sorted(set(values) - set(_values[dim]))
+        if not values or bad:
+            raise ToolError(f"Unknown {dim} value(s) {bad}. Allowed: {', '.join(_values[dim])}.")
+        where.append(f"{dim} IN ({','.join('?' * len(values))})")
+        params += values
+    if weeks:
+        where.append("week BETWEEN ? AND ?")
+        params += weeks
+    keys = ", ".join(group_by)
+    sql = (
+        f"SELECT {keys + ', ' if keys else ''}{expr} AS value, {denom} AS n FROM {base}"
+        + (f" WHERE {' AND '.join(where)}" if where else "")
+        + (f" GROUP BY {keys} ORDER BY {keys}" if keys else "")
+        + f" LIMIT {MAX_ROWS + 1}"
+    )
+    rows = _query(sql, params)
+    if len(rows) > MAX_ROWS:
+        raise ToolError(f"More than {MAX_ROWS} rows. Add filters or group by fewer dimensions.")
+    for r in rows:
+        r["value"] = _round(r["value"], unit)
+    return rows
+
+
+def _round(x, unit):
+    if x is None:
+        return None
+    return int(round(x)) if DECIMALS[unit] == 0 else round(x, DECIMALS[unit])
+
+
+mcp = MCPServer(
+    "quillfinch-data",
+    instructions=(
+        "Read-only data for Quillfinch, a FICTIONAL UK/EU payments and FX app (synthetic data). "
+        "Call describe_dataset first. Quote numbers exactly as these tools return them, and "
+        "use baseline_weeks for before/after changes instead of doing arithmetic yourself."
+    ),
+)
+READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False, idempotent_hint=True)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def describe_dataset() -> dict[str, Any]:
+    """Describe the dataset: period, week numbering, metrics and dimension values."""
+    _load()
+    return {
+        "company": "Quillfinch (fictional): UK/EU multi-currency accounts, FX transfers and "
+        "debit cards for consumers and small businesses. All data is synthetic.",
+        "period": {"first_day": WEEK0, "last_day": "2026-01-04", "weeks": f"0-{LAST_WEEK}"},
+        "week_numbering": f"Week n starts on {WEEK0} + 7n days.",
+        "metrics": {
+            name: {"unit": unit, "definition": d, "week_basis": WEEK_BASIS[base]}
+            for name, (base, _, unit, d, _, _) in METRICS.items()
+        },
+        "dimensions": {
+            dim: {
+                "values": _values[dim],
+                "for": "all metrics" if dim in CUSTOMER_DIMS else "transaction metrics only",
+            }
+            for dim in DIMS[TXN]
+        },
+        "limits": f"group_by: up to 2 dimensions, or 'week' plus 1 dimension. Max {MAX_ROWS} rows.",
+    }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def query_metric(
+    metric: str,
+    group_by: list[str] | None = None,
+    filters: dict[str, list[str]] | None = None,
+    weeks: list[int] | None = None,
+    baseline_weeks: list[int] | None = None,
+) -> dict[str, Any]:
+    """Compute one metric, optionally grouped, filtered and compared with a baseline.
+
+    group_by: dimensions (see describe_dataset) and/or "week".
+    filters: {dimension: [values]}.
+    weeks / baseline_weeks: [first, last], inclusive. With baseline_weeks, each row also has
+    baseline_value, change (value - baseline_value) and relative_change (change / baseline).
+    n is the denominator size (e.g. customers who submitted KYC for kyc_approval_rate).
+    """
+    if metric not in METRICS:
+        raise ToolError(f"Unknown metric {metric!r}. Allowed: {', '.join(METRICS)}.")
+    base, _, unit, definition, _, _ = METRICS[metric]
+    group_by = list(group_by or [])
+    dims = [g for g in group_by if g != "week"]
+    if len(group_by) != len(set(group_by)) or len(group_by) > 2:
+        raise ToolError("group_by takes up to 2 distinct entries.")
+    for g in dims:
+        if g not in DIMS[base]:
+            raise ToolError(
+                f"Can't group {metric} by {g!r}. Allowed: week, {', '.join(DIMS[base])}."
+            )
+    weeks, baseline = _weeks(weeks, "weeks"), _weeks(baseline_weeks, "baseline_weeks")
+    if baseline and "week" in group_by:
+        raise ToolError("Use either group_by week or baseline_weeks, not both.")
+    rows = _run(metric, group_by, filters, weeks)
+    if baseline:
+        before = {tuple(r[g] for g in dims): r for r in _run(metric, dims, filters, baseline)}
+        for r in rows:
+            b = before.pop(tuple(r[g] for g in dims), {})
+            r["baseline_value"], r["baseline_n"] = b.get("value"), b.get("n")
+            ok = r["value"] is not None and r["baseline_value"] not in (None, 0)
+            r["change"] = _round(r["value"] - r["baseline_value"], unit) if ok else None
+            r["relative_change"] = round(r["change"] / r["baseline_value"], 4) if ok else None
+    return {
+        "metric": metric,
+        "unit": unit,
+        "definition": definition,
+        "week_basis": WEEK_BASIS[base],
+        "weeks": weeks or [0, LAST_WEEK],
+        "baseline_weeks": baseline,
+        "filters": filters or {},
+        "group_by": group_by,
+        "rows": rows,
+    }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def funnel(
+    filters: dict[str, list[str]] | None = None, weeks: list[int] | None = None
+) -> dict[str, Any]:
+    """Onboarding funnel for signup cohorts: customers at each step and conversion rates."""
+    weeks = _weeks(weeks, "weeks")
+    rows = _run("signups", [], filters, weeks)  # validates filters
+    n = rows[0]["n"] if rows else 0
+    where, params = [], []
+    for dim, values in (filters or {}).items():
+        values = [values] if isinstance(values, str) else list(values)
+        where.append(f"{dim} IN ({','.join('?' * len(values))})")
+        params += values
+    if weeks:
+        where.append("week BETWEEN ? AND ?")
+        params += weeks
+    sql = "SELECT SUM(submitted) s, SUM(approved) a, SUM(deposited) d, SUM(activated) t FROM cust"
+    got = _query(sql + (f" WHERE {' AND '.join(where)}" if where else ""), params)[0]
+    counts = [
+        ("signed_up", n),
+        ("kyc_submitted", got["s"] or 0),
+        ("kyc_approved", got["a"] or 0),
+        ("first_deposit", got["d"] or 0),
+        ("first_transfer", got["t"] or 0),
+    ]
+    steps, prev = [], n
+    for step, c in counts:
+        steps.append(
+            {
+                "step": step,
+                "customers": c,
+                "conversion_from_previous": round(c / prev, 4) if prev else None,
+                "conversion_from_signup": round(c / n, 4) if n else None,
+            }
+        )
+        prev = c
+    return {
+        "week_basis": WEEK_BASIS[COHORT],
+        "weeks": weeks or [0, LAST_WEEK],
+        "filters": filters or {},
+        "steps": steps,
+    }
+
+
+if __name__ == "__main__":
+    mcp.run()
