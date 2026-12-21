@@ -2,7 +2,7 @@
 
 > Turns a new product idea into a one-page bet memo: riskiest assumption, cheapest test that could prove it wrong, kill criteria with a date, and a pre-mortem. For product leaders in fintech and other regulated products.
 
-**Module:** PM Skills · **Status:** see [STATUS.md](../../STATUS.md) · **Needs:** nothing (a Claude or Codex client)
+**Module:** PM Skills · **Status:** see [STATUS.md](../../STATUS.md) · **Needs:** nothing (a Claude client)
 
 ## Why it exists
 New-product memos tend to argue for the idea. This one is built to find the fastest, cheapest way to learn the idea is wrong, and to fix the stop condition before anyone is attached to the result. In regulated products the usual shortcut, a fake-door test, can itself be a financial promotion or a credit offer, so the skill adds **permission** and **loss** to the standard desirability, viability and feasibility checks.
@@ -17,7 +17,7 @@ Copy the folder into your client's skills directory:
 | Client | Repo-level | User-level |
 |---|---|---|
 | Claude Code | `.claude/skills/zero-to-one-bet-memo/` | `~/.claude/skills/zero-to-one-bet-memo/` |
-| Codex | `.agents/skills/zero-to-one-bet-memo/` | `~/.agents/skills/zero-to-one-bet-memo/` |
+| Codex (not yet verified) | `.agents/skills/zero-to-one-bet-memo/` | `~/.agents/skills/zero-to-one-bet-memo/` |
 
 ```bash
 mkdir -p .claude/skills && cp -R skills/zero-to-one-bet-memo .claude/skills/
@@ -35,7 +35,7 @@ Ask: "We want to build X for Y. We start on <date>. Write the bet memo." The out
 Everything is in `SKILL.md`: five rules (no invented numbers, kill criteria set before the test, calendar test dates, no faked regulated offers, one page) and a five-step method. No scripts: the memo has no arithmetic to delegate.
 
 ## Evaluation
-- **Acceptance criteria:** a one-page memo with named kill criteria and a test date; a worked fictional example; tested on 3 prompts in Claude Code and Codex, with outputs saved.
+- **Acceptance criteria:** a one-page memo with named kill criteria and a test date; a worked fictional example; tested on 3 prompts in Claude Code and Codex, with outputs saved (Codex moved to v0.2).
 - **How to run the evals:** install the skill, ask each prompt in [tests/prompts.md](tests/prompts.md), save the output as `tests/<client>-<n>.md`, and check it against that prompt's pass conditions.
 - **Last result:** see STATUS.md.
 

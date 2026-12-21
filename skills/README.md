@@ -1,6 +1,6 @@
 # skills
 
-Installable Agent Skills for fintech product leaders. Each is a self-contained `SKILL.md` folder that works in Claude, Claude Code and Codex.
+Installable Agent Skills for fintech product leaders. Each is a self-contained `SKILL.md` folder written for Claude and Claude Code. Codex install paths are documented but not yet verified.
 
 ## Skills
 

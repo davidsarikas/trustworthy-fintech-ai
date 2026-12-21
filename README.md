@@ -13,7 +13,7 @@
 | You want to… | Start with | Status |
 |---|---|---|
 | Practise growth, commercial or experiment analysis on realistic fintech data with known answers | [Quillfinch dataset](datasets/quillfinch) | **Available** |
-| Connect Claude Code or Codex to that data | [`mcp/fintech-data`](mcp/fintech-data) | Tested locally; client check pending |
+| Connect Claude Code to that data (Codex steps included, unverified) | [`mcp/fintech-data`](mcp/fintech-data) | Tested locally; client check pending |
 | Find out why a metric moved, with every number traceable | [`growth-diagnosis`](skills/growth-diagnosis) skill → [`growth-analyst`](agents/growth-analyst) agent | Built; live smoke eval passes (run 2), see STATUS |
 | Check that your agent isn't making numbers up | [Grounding check](evals) | Tested locally |
 | Turn a new product idea into a bet you can lose cheaply | [`zero-to-one-bet-memo`](skills/zero-to-one-bet-memo) skill | Built; client test pending |
@@ -44,7 +44,7 @@ flowchart LR
   E -->|evidence| P[playbook/<br/>decisions]
 ```
 
-- **A skill is the method:** portable `SKILL.md` folders for Claude, Claude Code and Codex.
+- **A skill is the method:** portable `SKILL.md` folders for Claude and Claude Code (Codex install documented, not yet verified).
 - **An agent is a skill, plus read-only tools, plus an eval suite.** Agents draft and advise; people decide.
 - **Two signature checks.** The *grounding check* verifies that every number matches a tool result. The *citation check* verifies that every cited rule exists in a rule pack, quoted exactly.
 

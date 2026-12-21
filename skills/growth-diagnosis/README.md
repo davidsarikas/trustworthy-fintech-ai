@@ -17,7 +17,7 @@ Copy the whole folder (`SKILL.md` plus `scripts/`) to where your client looks fo
 | Client | Project | Personal |
 |---|---|---|
 | Claude Code | `.claude/skills/growth-diagnosis/` | `~/.claude/skills/growth-diagnosis/` |
-| Codex | `.agents/skills/growth-diagnosis/` | `~/.agents/skills/growth-diagnosis/` |
+| Codex (not yet verified) | `.agents/skills/growth-diagnosis/` | `~/.agents/skills/growth-diagnosis/` |
 
 In the Claude apps, upload the folder as a ZIP under Settings, Capabilities, Skills.
 

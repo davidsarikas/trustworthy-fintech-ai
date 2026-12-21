@@ -33,7 +33,7 @@ Resource IDs (R1â€“R15) and their acceptance criteria are in [docs/strategy.md Â
 | Week | Deliverables | Exit check |
 |---|---|---|
 | 1 | Scaffold, CI, R1 dataset and data card | Same seed gives the same hash; CI green |
-| 2 | R2 MCP server, R12 harness, R13 grounding check | MCP verified in Claude Code and Codex; grounding fixtures report precision and recall |
+| 2 | R2 MCP server, R12 harness, R13 grounding check | MCP verified in Claude Code and Codex (Codex moved to v0.2); grounding fixtures report precision and recall |
 | 3 | R5 skill, R9 agent, eval suite run | Real eval result, cost per task and latency recorded in STATUS.md |
 | 4 | R3 skill, R15 masterclass, docs QA | Fresh-clone test passes; David approves every public file; tag v0.1.0 |
 
@@ -48,7 +48,7 @@ Resource IDs (R1â€“R15) and their acceptance criteria are in [docs/strategy.md Â
 
 - [ ] CI green: gitleaks, ruff, and pytest on macOS and Linux with Python 3.11 and 3.14
 - [ ] Fresh-clone test passed and recorded
-- [ ] MCP servers verified in Claude Code and in Codex
+- [ ] MCP servers verified in Claude Code. Codex: verified from v0.2; until then its install steps are marked unverified (decision 21 Dec 2026)
 - [ ] Every resource in the release meets the definition of done (AGENTS.md)
 - [ ] Eval results in STATUS.md come from a real run (date, model, pass rate, cost per task, latency)
 - [ ] Security checklist in `docs/standards.md` done

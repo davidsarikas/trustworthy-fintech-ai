@@ -44,7 +44,7 @@ flowchart LR
   C[masterclasses/] -.teach.-> A
 ```
 
-- **A skill is the method:** portable `SKILL.md` folders for Claude, Claude Code and Codex.
+- **A skill is the method:** portable `SKILL.md` folders for Claude and Claude Code, written to the open Agent Skills format so they also install in Codex (not yet verified there).
 - **An agent is a skill, plus MCP tools, plus an eval suite.** The agent loads its skill as its instructions, so the method lives in one place.
 - **Shared ground truth.** Numeric agents run on the Quillfinch dataset, whose planted patterns are known. Compliance agents run on rule packs whose sources are recorded.
 - **One hub repo** ([ADR 0001](adr/0001-single-hub-repo.md)). A part moves to its own repo only when it has outside users who want it separately.
@@ -84,8 +84,8 @@ trustworthy-fintech-ai/
 | # | Resource | Folder | Acceptance criteria (in addition to the definition of done) |
 |---|---|---|---|
 | R1 | **Synthetic fintech dataset (Quillfinch)**: customers, accounts, transactions, onboarding funnel, disputes, partners, experiments | `datasets/quillfinch` | Stdlib only. Same seed gives a byte-identical output (hash test). No real personal data. DATA_CARD lists every injected pattern as ground truth for evals. Generates in under 10 s. |
-| R2 | **Read-only fintech data MCP server**: metrics, segment queries, funnel, cohort, unit economics | `mcp/fintech-data` | Every tool is read-only, with validated inputs and bounded results. Unit test per tool. Install documented for Claude Code and Codex, and verified in both. |
-| R3 | **Skill: zero-to-one-bet-memo**: riskiest assumption, cheapest falsifying test, kill criteria, pre-mortem | `skills/` | A one-page memo with named kill criteria and a test date. A worked fictional example. Tested on 3 prompts in Claude Code and Codex, with outputs saved. |
+| R2 | **Read-only fintech data MCP server**: metrics, segment queries, funnel, cohort, unit economics | `mcp/fintech-data` | Every tool is read-only, with validated inputs and bounded results. Unit test per tool. Install documented for Claude Code and Codex, and verified in both. (Codex verification moved to v0.2 on 21 Dec 2026; Codex install stays documented, marked unverified.) |
+| R3 | **Skill: zero-to-one-bet-memo**: riskiest assumption, cheapest falsifying test, kill criteria, pre-mortem | `skills/` | A one-page memo with named kill criteria and a test date. A worked fictional example. Tested on 3 prompts in Claude Code and Codex, with outputs saved. (Codex verification moved to v0.2 on 21 Dec 2026; Codex install stays documented, marked unverified.) |
 | R4 | **Skill: unit-economics-review**: CAC, LTV, contribution margin, payback, fintech revenue lines | `skills/` | Ships `scripts/unit_economics.py` (stdlib, with a self-check) so the arithmetic isn't done by the LLM. Flags the assumptions that drive most of the outcome. Example on R1 data. |
 | R5 | **Skill: growth-diagnosis**: driver tree, then segment and time decomposition, then ranked hypotheses | `skills/` | Works without data (the method alone) and with R2. Every hypothesis has a stated check. Distinguishes a mix shift from a rate change. |
 | R6 | **Skill: experiment-readout**: a decision-ready A/B readout with guardrails and sample-ratio checks | `skills/` | Statistics come from a script, not the LLM. Refuses to call a winner on an underpowered or sample-ratio-mismatched test (R1 pattern P7). |

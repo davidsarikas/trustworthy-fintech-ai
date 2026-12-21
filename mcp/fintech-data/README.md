@@ -27,7 +27,7 @@ claude mcp add fintech-data -- python mcp/fintech-data/server.py
 
 Use the Python that has `mcp` installed (for example `.venv/bin/python`). A server added with `-s project` goes into `.mcp.json` and has to be approved the first time you start `claude`.
 
-**Codex:** `codex mcp add fintech-data -- python /ABSOLUTE/PATH/mcp/fintech-data/server.py`, or add this to `~/.codex/config.toml`:
+**Codex (not yet verified):** `codex mcp add fintech-data -- python /ABSOLUTE/PATH/mcp/fintech-data/server.py`, or add this to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.fintech-data]
@@ -83,7 +83,7 @@ All of it is in [`server.py`](server.py):
 - **No ground truth.** `ground_truth.json` is never read. A test checks that no tool output mentions patterns.
 
 ## Evaluation
-- **Acceptance criteria (strategy §6):** every tool is read-only, validates its inputs and returns bounded results; there's a unit test per tool; install is documented for Claude Code and Codex, and verified in both.
+- **Acceptance criteria (strategy §6):** every tool is read-only, validates its inputs and returns bounded results; there's a unit test per tool; install is documented for Claude Code and Codex, and verified in both. Codex verification moved to v0.2 (21 Dec 2026).
 - **How to run the tests:** `pytest mcp`. This regenerates seed 42 into a temp folder, checks values against the data card, runs 11 bad-input cases, and calls the server over the real MCP protocol: in memory, and as a stdio subprocess launched from the repo root.
 - **Last result:** see [STATUS.md](../../STATUS.md).
 
