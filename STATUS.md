@@ -29,8 +29,8 @@ Statuses: *Planned* → *In design* → *In progress* → *Tested* (meets the de
 |---|---|
 | Strategy | Approved 20 Dec 2026; merged plan in `docs/strategy.md`, decision in ADR 0002 |
 | Licence | Apache-2.0 (code), CC BY 4.0 (docs and datasets) |
-| CI | `secret-scan` (gitleaks) and `test` (ruff and pytest; macOS and Linux; Python 3.11 and 3.14). Green since run #3. Secret-scan on `actions/checkout@v7` and `gitleaks-action@v3` (Node.js 24) since run #5: "No leaks detected", no Node.js 20 warning. |
-| Fresh-copy check | 21 Dec 2026, macOS, Python 3.14.7: the files a commit would contain, copied to an empty folder; new venv; Masterclass 01 checkpoints 0–7 printed their expected output; full suite 77 passed; ruff clean. **A real clone from GitHub is still to do, after the week 4 commit.** |
+| CI | `secret-scan` (gitleaks) and `test` (ruff and pytest; macOS and Linux; Python 3.11 and 3.14). Green since run #3. Secret-scan on `actions/checkout@v7` and `gitleaks-action@v3` (Node.js 24) since run #5: "No leaks detected", no Node.js 20 warning. Run #7 (`0baa427`, week 3) and run #8 (`ebbd6ab`, week 4) completed successfully; job logs not opened, so test counts in CI aren't recorded here. |
+| Fresh-copy check | 21 Dec 2026, macOS, Python 3.14.7: the files a commit would contain, copied to an empty folder; new venv; Masterclass 01 checkpoints 0–7 printed their expected output; full suite 77 passed; ruff clean. Then a real clone from GitHub, 21 Dec 2026, commit `ebbd6ab`, same machine: checkpoints 0–7 matched their expected output (exit codes 1 at checkpoint 5, 0 at checkpoint 7); full suite 77 passed. Run by the author, not by a tester new to the repo. |
 | v0.1.0 release gate | Not met. Open: MCP server verified in Claude Code and Codex; R3 tested in both clients; Masterclass 01 done by a tester new to the repo; David's review of every public file. |
 | Jurisdiction packs (UK FCA, EU ESMA, UAE DFSA, UAE VARA) | Folders only. No excerpts until source and reuse terms are reviewed. |
 
