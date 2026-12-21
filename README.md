@@ -4,7 +4,7 @@
 
 > **Fintech AI fails in two ways: it states numbers that aren't true, or it says things a regulator doesn't allow.** Everything here is built, and evaluated, against both.
 
-> Pre-release (v0.0). Working today: the [Quillfinch synthetic fintech dataset](datasets/quillfinch). Built and tested locally, not yet released: the [data MCP server](mcp/fintech-data), the [grounding check and eval harness](evals). Everything else is planned or in design; see [STATUS.md](STATUS.md). First release target: **v0.1 "Grounded Fintech Agent"**.
+> Pre-release (v0.0). Working today: the [Quillfinch synthetic fintech dataset](datasets/quillfinch). Built and tested, not yet released: the [data MCP server](mcp/fintech-data), the [grounding check and eval harness](evals), the [growth-analyst agent](agents/growth-analyst) (live smoke eval passed), two [skills](skills) and [Masterclass 01](masterclasses/01-grounded-fintech-agent). Everything else is planned or in design; see [STATUS.md](STATUS.md) for what's tested and how. First release target: **v0.1 "Grounded Fintech Agent"**.
 
 ---
 
@@ -16,6 +16,8 @@
 | Connect Claude Code or Codex to that data | [`mcp/fintech-data`](mcp/fintech-data) | Tested locally; client check pending |
 | Find out why a metric moved, with every number traceable | [`growth-diagnosis`](skills/growth-diagnosis) skill → [`growth-analyst`](agents/growth-analyst) agent | Built; live smoke eval passes (run 2), see STATUS |
 | Check that your agent isn't making numbers up | [Grounding check](evals) | Tested locally |
+| Turn a new product idea into a bet you can lose cheaply | [`zero-to-one-bet-memo`](skills/zero-to-one-bet-memo) skill | Built; client test pending |
+| Build a grounded agent yourself, step by step | [Masterclass 01](masterclasses/01-grounded-fintech-agent) | Built; tester run pending |
 | Review marketing copy against financial-promotion rules | [`finprom-reviewer`](agents/finprom-reviewer) | In design (v0.2) |
 
 ## Try it now
@@ -52,12 +54,12 @@ flowchart LR
 |---|---|---|
 | [`datasets/quillfinch`](datasets/quillfinch) | Synthetic fintech company with documented, tested ground truth | Available |
 | [`mcp`](mcp) | Read-only MCP servers: fintech data first, rule lookup later | fintech-data tested locally |
-| [`skills`](skills) | Agent Skills: 0-to-1 bet memo, growth diagnosis, unit economics, experiment readout, fintech AI launch review, eval planning | Planned |
+| [`skills`](skills) | Agent Skills: 0-to-1 bet memo, growth diagnosis, unit economics, experiment readout, fintech AI launch review, eval planning | growth-diagnosis and 0-to-1 bet memo built; the rest planned |
 | [`agents/finprom-reviewer`](agents/finprom-reviewer) | Reviews marketing copy against financial-promotion rules (UK FCA first), cites the rule, suggests a fix, and always requires a human decision | In design |
-| [`agents`](agents) | growth-analyst, commercial-analyst, and later advice-boundary-guard | Planned |
+| [`agents`](agents) | growth-analyst, commercial-analyst, and later advice-boundary-guard | growth-analyst built and evaluated; the rest planned |
 | [`evals`](evals) | A minimal harness, the grounding check and the citation check, with published results | Harness and grounding check tested locally |
 | [`playbook`](playbook) | Original fintech product frameworks: strategy on a page, decision records, operating cadence | Planned |
-| [`masterclasses`](masterclasses) | Hands-on lessons that each end in a working artefact | Planned |
+| [`masterclasses`](masterclasses) | Hands-on lessons that each end in a working artefact | Masterclass 01 built |
 | [`jurisdictions`](jurisdictions) | Rule packs (UK FCA, EU ESMA, UAE DFSA, UAE VARA). Fork the repo and add yours. | Planned |
 
 Plan: [ROADMAP.md](ROADMAP.md) · strategy: [docs/strategy.md](docs/strategy.md) · decisions: [docs/adr](docs/adr)

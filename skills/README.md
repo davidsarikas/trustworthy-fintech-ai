@@ -5,10 +5,10 @@ Installable Agent Skills for fintech product leaders. Each is a self-contained `
 ## Skills
 
 - [growth-diagnosis](growth-diagnosis/) (R5): why a growth metric moved, mix shift or rate change, ranked hypotheses with checks. In progress.
+- [zero-to-one-bet-memo](zero-to-one-bet-memo/) (R3): a one-page bet memo with the riskiest assumption, the cheapest falsifying test, kill criteria and a pre-mortem, with permission and loss checks for regulated products. In progress.
 
 ## Planned
 
-- R3 zero-to-one-bet-memo (v0.1)
 - R4 unit-economics-review (v0.2)
 - R6 experiment-readout (v0.3)
 - R7 fintech-ai-launch-review (v0.3)
