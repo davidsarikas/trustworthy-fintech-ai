@@ -48,10 +48,12 @@ Add each command here in the same commit as the code it runs.
 
 - `python -m pip install --group dev`: dev tools (pytest, ruff) plus `mcp`; needs pip 25.1+. `--group mcp` installs only the server's dependency.
 - `python datasets/quillfinch/generate.py --seed 42`: build the dataset into `datasets/quillfinch/out/` (gitignored)
-- `pytest`: all tests, offline, no API key (about 16 s)
+- `pytest`: all tests, offline, no API key (about 26 s)
 - `ruff check . && ruff format --check .`: lint and format, as CI runs them
 - `python mcp/fintech-data/server.py`: the R2 data server on stdio (needs the dataset generated first)
 - `python evals/harness.py --cases C.jsonl --runs R.jsonl --min grounding=1.0`: score recorded runs (R12)
+- `python -m pip install --group agent`: runtime deps for live agent runs (mcp, anthropic)
+- `python agents/growth-analyst/growth_analyst.py ask "..."` / `... eval`: R9 live question / live eval run (needs Claude API credentials; billed)
 
 Tests live next to the code they test (`<folder>/**/test_*.py`). Give each test file a unique name.
 

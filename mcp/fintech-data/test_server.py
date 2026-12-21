@@ -89,6 +89,31 @@ def test_money_and_ratio_metrics_are_rounded():
     assert 0 <= p07 < 0.2
 
 
+# --- decompose_change ------------------------------------------------------------------------
+
+
+def test_decompose_finds_p2_mix_shift_and_p1_rate_change():
+    p2 = server.decompose_change("activation_rate", "channel", [40, 48], [30, 39])
+    assert p2["change"] < 0 and p2["mix_effect"] / p2["change"] > 0.9  # a mix shift
+    p1 = server.decompose_change(
+        "kyc_approval_rate", "segment", [30, 48], [0, 29], filters={"country": ["DE"]}
+    )
+    by_seg = {r["segment"]: r for r in p1["segments"]}
+    assert by_seg["small_business"]["rate_effect"] < -0.1 < by_seg["consumer"]["rate_effect"]
+    for d in (p1, p2):
+        parts = d["mix_effect"] + d["rate_effect"] + d["interaction_effect"]
+        assert abs(parts - d["change"]) <= 0.0002  # equal up to 4-dp rounding
+
+
+@pytest.mark.parametrize(
+    "args",
+    [("signups", "channel"), ("activation_rate", "week"), ("activation_rate", "corridor")],
+)
+def test_decompose_rejects_non_rates_and_bad_dimensions(args):
+    with pytest.raises(ToolError):
+        server.decompose_change(*args, [40, 48], [30, 39])
+
+
 # --- funnel ----------------------------------------------------------------------------------
 
 
@@ -141,7 +166,12 @@ def test_in_memory_client_lists_read_only_tools_and_calls_one():
     async def main():
         async with Client(server.mcp) as c:
             tools = (await c.list_tools()).tools
-            assert {t.name for t in tools} == {"describe_dataset", "query_metric", "funnel"}
+            assert {t.name for t in tools} == {
+                "describe_dataset",
+                "query_metric",
+                "funnel",
+                "decompose_change",
+            }
             assert all(t.annotations.read_only_hint for t in tools)
             ok = await c.call_tool("query_metric", {"metric": "signups", "weeks": [0, 0]})
             assert not ok.is_error and ok.structured_content["rows"][0]["value"] > 0

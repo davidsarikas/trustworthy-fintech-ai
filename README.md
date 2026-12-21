@@ -14,7 +14,7 @@
 |---|---|---|
 | Practise growth, commercial or experiment analysis on realistic fintech data with known answers | [Quillfinch dataset](datasets/quillfinch) | **Available** |
 | Connect Claude Code or Codex to that data | [`mcp/fintech-data`](mcp/fintech-data) | Tested locally; client check pending |
-| Find out why a metric moved, with every number traceable | `growth-diagnosis` skill → `growth-analyst` agent | Planned (v0.1) |
+| Find out why a metric moved, with every number traceable | [`growth-diagnosis`](skills/growth-diagnosis) skill → [`growth-analyst`](agents/growth-analyst) agent | Built; live smoke eval passes (run 2), see STATUS |
 | Check that your agent isn't making numbers up | [Grounding check](evals) | Tested locally |
 | Review marketing copy against financial-promotion rules | [`finprom-reviewer`](agents/finprom-reviewer) | In design (v0.2) |
 

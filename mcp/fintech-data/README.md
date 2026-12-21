@@ -68,7 +68,8 @@ flowchart LR
   L --> T1[describe_dataset]
   L --> T2[query_metric]
   L --> T3[funnel]
-  T1 & T2 & T3 --> A[agent over stdio]
+  L --> T4[decompose_change]
+  T1 & T2 & T3 & T4 --> A[agent over stdio]
 ```
 
 All of it is in [`server.py`](server.py):
@@ -78,6 +79,7 @@ All of it is in [`server.py`](server.py):
 - **Validation.** Metric names, dimensions and filter values must come from the catalogue or from the data. Week ranges must be inside 0–51. Values go in as SQL parameters; the agent never writes SQL.
 - **Bounded results.** At most 200 rows; group by up to 2 entries. Rates and ratios are rounded to 4 decimal places, money to 2.
 - **Errors** come back as MCP tool errors (`is_error`) that list the allowed values, so the agent can correct itself.
+- **`decompose_change`** splits a rate metric's change into mix, rate and interaction effects across one dimension. It imports [`skills/growth-diagnosis/scripts/mix_rate.py`](../../skills/growth-diagnosis/scripts/mix_rate.py) rather than reimplementing it.
 - **No ground truth.** `ground_truth.json` is never read. A test checks that no tool output mentions patterns.
 
 ## Evaluation
@@ -93,6 +95,6 @@ All of it is in [`server.py`](server.py):
 - It's built for one synthetic dataset. It isn't a general SQL-over-CSV server.
 
 ## Changelog
-- 0.1 (unreleased): describe_dataset, query_metric with baseline comparison, funnel.
+- 0.1 (unreleased): describe_dataset, query_metric with baseline comparison, funnel, decompose_change.
 
 *Educational resource using synthetic data. Not financial, legal or compliance advice.*

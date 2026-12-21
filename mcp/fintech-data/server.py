@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Read-only MCP server over the Quillfinch synthetic dataset (R2).
 
-Three tools: describe_dataset, query_metric and funnel. Agents should take every number they
-quote from these tools. The dataset's injected patterns are never exposed here: they're the
-exam answers that evals check against.
+Four tools: describe_dataset, query_metric, funnel and decompose_change. Agents should take
+every number they quote from these tools. The dataset's injected patterns are never exposed
+here: they're the exam answers that evals check against.
 
     python mcp/fintech-data/server.py                  # stdio transport
     QUILLFINCH_DATA=/path/to/out python mcp/...        # another generated copy
@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import os
 import sqlite3
+import sys
 import threading
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,10 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 ROOT = Path(__file__).resolve().parents[2]
+# One implementation per calculation: the decomposition lives with the skill that teaches it.
+sys.path.insert(0, str(ROOT / "skills" / "growth-diagnosis" / "scripts"))
+from mix_rate import decompose  # noqa: E402
+
 DATA_DIR = Path(os.environ.get("QUILLFINCH_DATA", ROOT / "datasets" / "quillfinch" / "out"))
 WEEK0, LAST_WEEK = "2025-01-06", 51
 MAX_ROWS = 200
@@ -393,6 +398,57 @@ def funnel(
         "weeks": weeks or [0, LAST_WEEK],
         "filters": filters or {},
         "steps": steps,
+    }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def decompose_change(
+    metric: str,
+    dimension: str,
+    weeks: list[int],
+    baseline_weeks: list[int],
+    filters: dict[str, list[str]] | None = None,
+) -> dict[str, Any]:
+    """Split the change in a rate metric into mix, rate and interaction effects by segment.
+
+    mix_effect: change from segments' shares shifting (rates held at baseline).
+    rate_effect: change from segments' own rates moving (shares held at baseline).
+    mix_effect + rate_effect + interaction_effect = change. Rate metrics only.
+    """
+    if metric not in METRICS or METRICS[metric][2] != "rate":
+        rates = [m for m, v in METRICS.items() if v[2] == "rate"]
+        raise ToolError(f"decompose_change needs a rate metric: {', '.join(rates)}.")
+    if dimension == "week":
+        raise ToolError("Decompose by a segment dimension, not week.")
+    weeks, baseline = _weeks(weeks, "weeks"), _weeks(baseline_weeks, "baseline_weeks")
+    out = {}
+    for name, period in (("current", weeks), ("baseline", baseline)):
+        res = query_metric(metric, group_by=[dimension], filters=filters, weeks=period)
+        out[name] = {r[dimension]: (r["n"], r["value"] or 0.0) for r in res["rows"] if r["n"]}
+    if not out["current"] or not out["baseline"]:
+        raise ToolError("No data in one of the periods for these filters.")
+    d = decompose(out["baseline"], out["current"])
+    r4 = lambda x: round(x, 4)  # noqa: E731
+    return {
+        "metric": metric,
+        "dimension": dimension,
+        "weeks": weeks,
+        "baseline_weeks": baseline,
+        "filters": filters or {},
+        **{
+            k: r4(d[k])
+            for k in (
+                "baseline_rate",
+                "rate",
+                "change",
+                "mix_effect",
+                "rate_effect",
+                "interaction_effect",
+            )
+        },
+        "segments": [
+            {k: v if k == "segment" else r4(v) for k, v in row.items()} for row in d["segments"]
+        ],
     }
 
 

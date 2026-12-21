@@ -12,6 +12,8 @@ dependencies = []
 [dependency-groups]
 # R2 data server. Reason: the official MCP Python SDK; nothing in the stdlib speaks MCP.
 mcp = ["mcp==2.4.0"]
+# R9 agent's live runs. Reason: the official Claude API SDK. Offline tests don't need it.
+agent = [{ include-group = "mcp" }, "anthropic==2.23.0"]
 dev = [{ include-group = "mcp" }, "pytest==9.2.0", "ruff==0.17.8"]
 
 [tool.ruff]
