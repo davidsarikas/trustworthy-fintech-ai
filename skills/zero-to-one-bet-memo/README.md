@@ -32,7 +32,7 @@ Ask: "We want to build X for Y. We start on <date>. Write the bet memo." The out
 [examples/quillfinch-eur-invoicing.md](examples/quillfinch-eur-invoicing.md): EUR invoicing for UK small businesses at the fictional Quillfinch. The riskiest assumption is **permission** (the partner bank hasn't approved business EUR accounts), so the cheapest test is a written proposal to the bank plus 15 customer interviews, with no engineering. It's right because demand evidence is worth nothing until the product can legally be offered.
 
 ## How it works
-Everything is in `SKILL.md`: five rules (no invented numbers, kill criteria set before the test, calendar test dates, no faked regulated offers, one page) and a five-step method. No scripts: the memo has no arithmetic to delegate.
+Everything is in `SKILL.md`: six rules (no invented numbers, kill criteria set before the test, calendar test dates, no faked regulated offers, one page of at most 500 words, and nothing outside the memo) and a five-step method. No scripts: the memo has no arithmetic to delegate.
 
 ## Evaluation
 - **Acceptance criteria:** a one-page memo with named kill criteria and a test date; a worked fictional example; tested on 3 prompts in Claude Code and Codex, with outputs saved (Codex moved to v0.2).
@@ -40,6 +40,8 @@ Everything is in `SKILL.md`: five rules (no invented numbers, kill criteria set 
 - **Last result:** see STATUS.md.
 
 ## Limitations
+- **Memos can run slightly over the 500-word limit.** Models don't count their own words reliably: in the last test round (one run per prompt), one of three memos came to 505 words. Check the length before you share one.
+- **Check facts and dates.** The same round got the start of the UK tax year wrong by a day, and proposed a test date when none was given. The saved outputs in [tests/](tests/) show both.
 - The checks are read by a person, not scored by a script.
 - It flags regulatory risk; it doesn't assess it. A compliance owner still decides what a test may say or offer.
 - It can't tell whether a figure the user supplies is sensible; it only stops the model inventing its own.

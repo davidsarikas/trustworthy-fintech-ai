@@ -9,11 +9,12 @@ Write a one-page memo that turns an idea into a bet someone can lose cheaply. Th
 
 ## Rules
 
-- **No invented numbers.** Market sizes, conversion benchmarks, costs and prices come from the person asking. If you need one they didn't give, write `[ASSUMPTION: what and why]` and list it in "Open inputs". Never present a figure from memory as fact.
+- **No invented numbers.** Market sizes, conversion benchmarks, costs, prices and example amounts (including in the pre-mortem) come from the person asking. If you need one they didn't give, write `[ASSUMPTION: what and why]` and list it in "Open inputs". Never present a figure from memory as fact.
 - **Kill criteria are set before the test, not after.** Each is a metric, a threshold and a date. You propose them and mark them `proposed`; the owner confirms or changes them before the test starts.
 - **A test date is a calendar date.** If the person gave a start date or deadline, work from it. If not, ask once. If they still don't say, write "start + N weeks" and flag the missing date in "Open inputs".
 - **Regulated products can't be faked.** In payments, lending, savings, investments, crypto and insurance, a fake-door or smoke test can itself be a financial promotion, a credit offer or taking client money. Prefer tests that sell nothing: a waitlist clearly marked "not available yet", interviews, concierge tests on existing permissions, or partner conversations. Say when a test needs compliance sign-off before it runs. This is not legal advice.
-- **One page.** About 450 words. Cut anything that doesn't change the decision.
+- **One page: aim for 400 words, never more than 500**, from the title line to the decision line, table included. Count before you answer; if it's over 400, cut. Use the length limits in the template below.
+- **The memo is the whole answer.** No preamble before it and no commentary after it. Anything you'd add goes in "Open inputs" or the decision line.
 
 ## Method
 
@@ -50,11 +51,11 @@ It's 12 months from now and the bet failed. Give the three most likely reasons, 
     # Bet memo: <name>
     **Owner:** <role or name> · **Test date:** <date> · **Status:** draft
 
-    ## The bet
-    ## Riskiest assumption        (with a short table of the others, rated)
-    ## Cheapest falsifying test
-    ## Kill criteria (proposed)
-    ## Pre-mortem
-    ## Open inputs                (assumptions and missing figures for the owner)
+    ## The bet                  one sentence
+    ## Riskiest assumption      two sentences, then a table of at most five rows
+    ## Cheapest falsifying test four labelled lines: test, signal, cost, why not bigger
+    ## Kill criteria (proposed) two or three one-line criteria, then the owner line
+    ## Pre-mortem               three reasons, one or two lines each, with the early warning
+    ## Open inputs              at most four bullets
 
 End with one line: what the owner needs to decide, and by when.
