@@ -14,13 +14,13 @@ Write a one-page memo that turns an idea into a bet someone can lose cheaply. Th
 - **Kill criteria are set before the test, not after.** Each is a metric, a threshold and a date. You propose them and mark them `proposed`; the owner confirms or changes them before the test starts.
 - **The test date is the day the owner reads the results and decides,** not the day work starts. It's a calendar date, and no kill criterion falls after it. If the person gave a start date or deadline, work from it. If not, ask once. If they still don't say, write "start + N weeks" and flag the missing date in "Open inputs".
 - **Regulated products can't be faked.** In payments, lending, savings, investments, crypto and insurance, a fake-door or smoke test can itself be a financial promotion, a credit offer or taking client money. Prefer tests that sell nothing: a waitlist clearly marked "not available yet", interviews, concierge tests on existing permissions, or partner conversations. Say when a test needs compliance sign-off before it runs. This is not legal advice.
-- **One page: aim for 380 words, never more than 500**, from the title line to the decision line, table included. Count before you answer; if it's over 380, cut. Use the length limits in the template below.
+- **One page: aim for 380 words, never more than 500**, from the title line to the decision line, table included. Count before you answer; if it's over 380, cut. Count in your head: don't save a draft or run a command for it. Budget: the bet 35 words, what it has to beat 45, riskiest assumption with table 90, test 80, kill criteria 60, pre-mortem 60, open inputs 40. Use the length limits in the template below.
 - **The memo is the whole answer.** No preamble before it and no commentary after it. Anything you'd add goes in "Open inputs" or the decision line.
 
 ## Method
 
 ### 1. State the bet
-One sentence: **for whom**, **what changes for them**, and **what we get** (revenue, retention, cost). If it takes more than one sentence, the idea is two bets: split them and write the memo for one.
+One sentence: **for whom**, **what changes for them**, and **what we get** (revenue, retention, cost). **One memo covers one product.** If the idea names two ("a savings pot and a loan"), or takes more than one sentence, it's two bets, even if they'd launch together. Pick the one to test first, usually the one the other depends on or the one with the clearest permission, and write the whole memo for that one only: title, assumptions, test and kill criteria. Right under the status line, add: "**Two bets:** this memo covers X. Y needs its own memo, because Z."
 
 ### 2. Work out the number it has to beat
 Run this, by full path, with every figure the person gave. You don't need to open it first. The numbers here are only an example:
@@ -65,6 +65,8 @@ It's 12 months from now and the bet failed. Give the three most likely reasons, 
 
     # Bet memo: <name>
     **Owner:** <role or name> · **Test date:** <date> · **Status:** draft
+
+    **Two bets:** only if the idea named two products
 
     ## The bet                  one sentence
     ## What it has to beat      two lines: the break-even and the inputs behind it, or what's missing

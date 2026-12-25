@@ -12,7 +12,7 @@ Resource IDs (R1–R15) and their acceptance criteria are in [docs/strategy.md �
 | P0 | R12 eval harness | — | v0.1 (tested locally) |
 | P0 | R13 grounding check | R12 | v0.1 (tested locally) |
 | P0 | R5 growth-diagnosis skill | — | v0.1 (tested in Claude Code, with and without data) |
-| P0 | R9 growth-analyst agent and eval suite | R2, R5, R13 | v0.1 (built; live smoke eval passes on run 2, see STATUS) |
+| P0 | R9 growth-analyst agent and eval suite | R2, R5, R13 | v0.1 (built; live smoke eval passes on runs 2 and 3, see STATUS) |
 | P0 | R3 zero-to-one-bet-memo skill | — | v0.1 (tested in Claude Code; 1 of 3 memos over the length limit) |
 | P0 | R15 Masterclass 01 and fresh-clone test | all of the above | v0.1 (built; tester run pending) |
 | P1 | UK FCA financial-promotions rule pack: source and reuse-terms review first | — | v0.2 |

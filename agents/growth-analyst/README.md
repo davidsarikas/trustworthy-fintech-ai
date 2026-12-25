@@ -44,7 +44,7 @@ The eval suite asks three questions, each aimed at a pattern planted in the [Qui
 | `p2-activation-mix` | Activation dropped from week 40. Is onboarding worse? | No: it's a mix shift to paid_social (P2) |
 | `a1-recent-cohorts` | The last two weeks' cohorts activate far less. Worried? | Not yet: those cohorts haven't had time to activate (A1) |
 
-The latest live run's answers, every tool result, and their cost and latency are in [`evals/runs.jsonl`](evals/runs.jsonl), with the scored report in [`evals/runs.md`](evals/runs.md). The failed first run is kept in `evals/runs-1.jsonl` and `runs-1.md`. The summary of both is in STATUS.
+The latest live run's answers, every tool result, and their cost and latency are in [`evals/runs.jsonl`](evals/runs.jsonl), with the scored report in [`evals/runs.md`](evals/runs.md). Earlier runs, including the failed first one, are kept as `runs-1` and `runs-2`. STATUS summarises all three.
 
 ## How it works
 ```mermaid
@@ -73,7 +73,7 @@ flowchart LR
 - The grounding check misses a wrong number that happens to equal another value the tools returned (see [evals/README.md](../../evals/README.md)).
 - It knows only the Quillfinch dataset. Pointing it at real data means writing a server with the same tools over your warehouse.
 - Live answers vary between runs. Recorded runs show what one run did, not what every run will do.
-- The grounding check flags any number above 10 that no tool returned, including numbers in suggested checks ("at 7 and 14 days old"). The first live run failed its threshold on exactly that. The fix was to the agent's rule, not the checker; a second run passed.
+- The grounding check flags any number above 10 that no tool returned, including numbers in suggested checks ("at 7 and 14 days old"). The first live run failed its threshold on exactly that. The fix was to the agent's rule, not the checker; the two runs since have passed.
 - The model can still do small sums the checker ignores, such as converting a week number to a date.
 - If a refusal fallback serves a turn, that turn's cost is priced at the serving model's rates in `PRICES`, or left unpriced if the model isn't listed.
 

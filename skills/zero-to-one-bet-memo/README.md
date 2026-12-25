@@ -51,8 +51,8 @@ For a real saved answer with a calculated stop number, see [tests/claude-code-st
 
 ## Limitations
 - **Thresholds that aren't the stop number are Claude's suggestions**, such as "5 of 8 interviews". Set your own.
-- **Memos can run slightly over the 500-word limit.** Models don't count their own words reliably: in the last test round (one run per prompt), one of three memos came to 505 words. Check the length before you share one.
-- **Check facts and dates.** The same round got the start of the UK tax year wrong by a day, and proposed a test date when none was given. The saved outputs in [tests/](tests/) show both.
+- **Memos can run over the 500-word limit.** Claude doesn't count its own words reliably: the latest saved memo is 517 words. Check the length before you share one.
+- **Check facts and dates.** It can state rules, or things about your company, that you didn't tell it. An earlier test got the start of the UK tax year wrong by a day, and proposed a test date when none was given. The saved outputs in [tests/](tests/) show both.
 - The checks are read by a person, not scored by a script.
 - It flags regulatory risk; it doesn't assess it. A compliance owner still decides what a test may say or offer.
 - **The stop number is a floor.** It assumes everyone starts on day one and stays, so the true bar is higher. It's only as good as the figures you give it, above all the share of people who say yes and then follow through.

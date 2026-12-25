@@ -4,7 +4,7 @@ Python agents. Each is a skill (its method), plus read-only MCP tools (its data 
 
 ## Agents
 
-- [growth-analyst](growth-analyst/) (R9): "why did metric X move?" over the Quillfinch data, with every number grounded. Live smoke eval (3 cases) passes all thresholds on run 2, after a rule fix following a failed run 1 (see STATUS).
+- [growth-analyst](growth-analyst/) (R9): "why did metric X move?" over the Quillfinch data, with every number grounded. Live smoke eval (3 cases) passes all thresholds on runs 2 and 3, after a rule fix following a failed run 1 (see STATUS).
 
 ## Planned
 

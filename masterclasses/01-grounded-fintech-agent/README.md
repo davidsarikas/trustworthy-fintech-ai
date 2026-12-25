@@ -102,7 +102,7 @@ E=agents/growth-analyst/evals
 python evals/harness.py --cases $E/cases.jsonl --runs $E/runs.jsonl \
   --min grounding=1.0 --min regex=1.0 --min not_contains=1.0
 ```
-**Expected:** `grounding | 3/3 | 100%`, `regex | 5/5 | 100%`, `not_contains | 3/3 | 100%`, cost per task `$0.1293 mean`, latency `33818 ms median`, exit code `0`.
+**Expected:** `grounding | 3/3 | 100%`, `regex | 5/5 | 100%`, `not_contains | 3/3 | 100%`, cost per task `$0.1368 mean`, latency `35745 ms median`, exit code `0`.
 
 Then open `$E/runs-1.md`: the first live run **failed** grounding on one number, and [STATUS.md](../../STATUS.md) records why and what changed. A failed run, kept and explained, is part of the evidence.
 

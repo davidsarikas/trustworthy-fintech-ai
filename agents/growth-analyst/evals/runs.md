@@ -2,8 +2,8 @@
 
 - Cases: 3 (runs missing: 0)
 - Models: claude-opus-5-5
-- Cost per task: $0.1293 mean
-- Latency: 33818 ms median
+- Cost per task: $0.1368 mean
+- Latency: 35745 ms median
 
 | Check | Passed | Pass rate | Threshold |
 |---|---|---|---|
