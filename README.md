@@ -13,10 +13,10 @@
 | You want to… | Start with | Status |
 |---|---|---|
 | Practise growth, commercial or experiment analysis on realistic fintech data with known answers | [Quillfinch dataset](datasets/quillfinch) | **Available** |
-| Connect Claude Code to that data (Codex steps included, unverified) | [`mcp/fintech-data`](mcp/fintech-data) | Tested locally; client check pending |
+| Connect Claude Code to that data (Codex steps included, unverified) | [`mcp/fintech-data`](mcp/fintech-data) | Tested, including in Claude Code |
 | Find out why a metric moved, with every number traceable | [`growth-diagnosis`](skills/growth-diagnosis) skill → [`growth-analyst`](agents/growth-analyst) agent | Built; live smoke eval passes (run 2), see STATUS |
 | Check that your agent isn't making numbers up | [Grounding check](evals) | Tested locally |
-| Turn a new product idea into a bet you can lose cheaply | [`zero-to-one-bet-memo`](skills/zero-to-one-bet-memo) skill | Built; client test pending |
+| Turn a new product idea into a bet you can lose cheaply | [`zero-to-one-bet-memo`](skills/zero-to-one-bet-memo) skill | Tested in Claude Code; 1 of 3 test memos ran 5 words over its limit |
 | Build a grounded agent yourself, step by step | [Masterclass 01](masterclasses/01-grounded-fintech-agent) | Built; tester run pending |
 | Review marketing copy against financial-promotion rules | [`finprom-reviewer`](agents/finprom-reviewer) | In design (v0.2) |
 
