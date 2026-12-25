@@ -2,6 +2,17 @@
 
 Installable Agent Skills for fintech product leaders. Each is a self-contained `SKILL.md` folder written for Claude and Claude Code. Codex install paths are documented but not yet verified.
 
+## Install in Claude Code
+
+Type these two commands in Claude Code. They need access to this repo, so they work for everyone once it's public:
+
+```
+/plugin marketplace add davidsarikas/trustworthy-fintech-ai
+/plugin install fintech-product-skills@trustworthy-fintech-ai
+```
+
+That installs both skills below. Then ask a question such as "why did activation drop?", or call one by name: `/fintech-product-skills:growth-diagnosis`. To install a single skill, or to use another client, copy its folder as its README describes.
+
 ## Skills
 
 - [growth-diagnosis](growth-diagnosis/) (R5): why a growth metric moved, mix shift or rate change, ranked hypotheses with checks. In progress.

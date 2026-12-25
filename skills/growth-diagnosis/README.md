@@ -12,7 +12,7 @@
 - AI builders who want a tested method to give an analysis agent (this repo's [growth-analyst](../../agents/growth-analyst) uses it as its instructions)
 
 ## Install
-Copy the whole folder (`SKILL.md` plus `scripts/`) to where your client looks for skills:
+In Claude Code, the quickest way is the [two-command plugin install](../README.md#install-in-claude-code). Or copy the whole folder (`SKILL.md` plus `scripts/`) to where your client looks for skills:
 
 | Client | Project | Personal |
 |---|---|---|

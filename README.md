@@ -28,7 +28,14 @@ cd trustworthy-fintech-ai
 python datasets/quillfinch/generate.py --seed 42    # stdlib only, about 3 s
 ```
 
-You get a year of data from **Quillfinch**, a fictional UK/EU payments and FX app, with seven problems planted in it: a segment-level KYC collapse, a mix shift that looks like worse onboarding, a loss-making partner, a pricing leak, a fraud spike, a genuine A/B winner and a fake one. The answers are in its [data card](datasets/quillfinch/DATA_CARD.md), so you can check whether an analyst, human or AI, finds them.
+Or add the two [skills](skills) to Claude Code, by typing this in it:
+
+```
+/plugin marketplace add davidsarikas/trustworthy-fintech-ai
+/plugin install fintech-product-skills@trustworthy-fintech-ai
+```
+
+The dataset gives you a year of data from **Quillfinch**, a fictional UK/EU payments and FX app, with seven problems planted in it: a segment-level KYC collapse, a mix shift that looks like worse onboarding, a loss-making partner, a pricing leak, a fraud spike, a genuine A/B winner and a fake one. The answers are in its [data card](datasets/quillfinch/DATA_CARD.md), so you can check whether an analyst, human or AI, finds them.
 
 ## How it fits together
 

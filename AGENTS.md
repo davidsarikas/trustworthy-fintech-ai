@@ -66,6 +66,8 @@ Tests live next to the code they test (`<folder>/**/test_*.py`). Give each test 
 | Claude Code | `.claude/skills/<name>/SKILL.md` | `~/.claude/skills/` |
 | Codex | `.agents/skills/` (scanned from the cwd up to the repo root) | `~/.agents/skills/` |
 
+The Claude Code plugin is `.claude-plugin/marketplace.json`, with `skills/` as the plugin folder. **Add every new skill to its `skills` list** (a test checks this), and run `claude plugin validate .` after editing it.
+
 Recheck these against the client docs before writing an install script.
 
 ## Definition of done (every resource)

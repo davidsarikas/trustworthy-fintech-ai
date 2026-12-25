@@ -46,6 +46,7 @@ Resource IDs (R1â€“R15) and their acceptance criteria are in [docs/strategy.md Â
 
 ## Release gate (every public release)
 
+- [ ] Claude Code plugin installs from GitHub with the two commands in `skills/README.md` (check straight after going public)
 - [ ] CI green, including a manual run for the full-history secret scan: gitleaks, ruff, and pytest on macOS and Linux with Python 3.11 and 3.14
 - [ ] Fresh-clone test passed and recorded
 - [ ] MCP servers verified in Claude Code. Codex: verified from v0.2; until then its install steps are marked unverified (decision 21 Dec 2026)

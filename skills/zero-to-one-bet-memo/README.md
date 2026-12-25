@@ -12,7 +12,7 @@ New-product memos tend to argue for the idea. This one is built to find the fast
 - Founders writing the one-pager before a partner-bank or investor conversation
 
 ## Install
-Copy the folder into your client's skills directory:
+In Claude Code, the quickest way is the [two-command plugin install](../README.md#install-in-claude-code). Or copy the folder into your client's skills directory:
 
 | Client | Repo-level | User-level |
 |---|---|---|
