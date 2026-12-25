@@ -46,7 +46,7 @@ Resource IDs (R1â€“R15) and their acceptance criteria are in [docs/strategy.md Â
 
 ## Release gate (every public release)
 
-- [ ] CI green: gitleaks, ruff, and pytest on macOS and Linux with Python 3.11 and 3.14
+- [ ] CI green, including a manual run for the full-history secret scan: gitleaks, ruff, and pytest on macOS and Linux with Python 3.11 and 3.14
 - [ ] Fresh-clone test passed and recorded
 - [ ] MCP servers verified in Claude Code. Codex: verified from v0.2; until then its install steps are marked unverified (decision 21 Dec 2026)
 - [ ] Every resource in the release meets the definition of done (AGENTS.md)

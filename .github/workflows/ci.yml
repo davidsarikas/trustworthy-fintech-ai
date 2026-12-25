@@ -1,5 +1,7 @@
 name: ci
-on: [push, pull_request]
+# A push or pull request scans only its own commits for secrets. A manual run
+# (workflow_dispatch) scans the full history: do one before every release.
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
