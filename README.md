@@ -8,7 +8,7 @@
 
 ## Pick your route
 
-### Product managers: use it on your own work
+### <img src="docs/icons/product.svg" width="26" alt=""> Product managers: use it on your own work
 No coding needed, but you do need [Claude Code](https://code.claude.com/docs) and Python 3.11+. Type these two commands in Claude Code:
 
 ```
@@ -25,7 +25,7 @@ Then ask in plain words:
 
 Remove names, emails and account numbers from your data first, and check your company allows you to use it with AI tools.
 
-### Developers: build AI that doesn't make numbers up
+### <img src="docs/icons/developer.svg" width="26" alt=""> Developers: build AI that doesn't make numbers up
 
 ```bash
 git clone https://github.com/davidsarikas/trustworthy-fintech-ai.git
@@ -40,12 +40,12 @@ python3 datasets/quillfinch/generate.py --seed 42    # Python 3.11+, nothing to 
 | Give an agent safe, read-only access to that data | [Data MCP server](mcp/fintech-data) |
 | Read a small working agent with its test results | [growth-analyst](agents/growth-analyst) |
 
-### Anyone who wants to learn: build it step by step
+### <img src="docs/icons/learn.svg" width="26" alt=""> Anyone who wants to learn: build it step by step
 [Masterclass 01](masterclasses/01-grounded-fintech-agent) goes from an empty folder to a checked AI analyst in about 90 minutes, with the expected result shown at most steps.
 
 You can also test yourself on **Quillfinch**, a made-up payments app with a year of data and seven planted patterns, including a collapse in identity checks, a loss-making partner and an A/B test win that isn't real. Try to find them before you open the [answers](datasets/quillfinch/DATA_CARD.md).
 
-## How it fits together
+## <img src="docs/icons/connect.svg" width="26" alt=""> How it fits together
 
 ```mermaid
 flowchart LR
@@ -63,7 +63,7 @@ flowchart LR
 - **An agent is a skill, plus read-only tools, plus an eval suite.** Agents draft and advise; people decide.
 - **Two signature checks.** The *grounding check* verifies that every number matches a tool result. The *citation check* (planned for v0.2) will verify that every cited rule exists in a rule pack, quoted exactly.
 
-## What's inside
+## <img src="docs/icons/folder.svg" width="26" alt=""> What's inside
 
 | Folder | Contents | Status |
 |---|---|---|
@@ -79,7 +79,7 @@ flowchart LR
 
 Plan: [ROADMAP.md](ROADMAP.md) · strategy: [docs/strategy.md](docs/strategy.md) · decisions: [docs/adr](docs/adr)
 
-## Principles
+## <img src="docs/icons/principles.svg" width="26" alt=""> Principles
 
 1. **Pick the problem before the model.** Every agent starts with a problem statement and an ROI case.
 2. **Numbers come from tools, not tokens.** Agents read figures from deterministic tools and cite them.
@@ -91,7 +91,7 @@ Plan: [ROADMAP.md](ROADMAP.md) · strategy: [docs/strategy.md](docs/strategy.md)
 
 This project is educational and does **not** provide legal, compliance, financial or investment advice. A tool finding no issues does not mean content is compliant.
 
-## Contributing and licence
+## <img src="docs/icons/community.svg" width="26" alt=""> Contributing and licence
 
 Product managers, developers and compliance people are all welcome, and you don't need to write code to help: a confusing step or a wrong answer is a useful report. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Code is under [Apache-2.0](LICENSE); documentation and datasets are under [CC BY 4.0](LICENSE-docs) unless stated otherwise.
 
