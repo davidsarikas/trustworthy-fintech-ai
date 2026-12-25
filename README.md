@@ -1,41 +1,49 @@
 # Trustworthy Fintech AI
 
-**Evaluated, human-in-the-loop AI agents, eval packs, skills and playbooks for regulated retail fintech**: payment and FX apps, brokers, wealth apps and financial super apps.
+**Free, open-source tools for product managers and developers who use AI on financial products and need its answers to be right.** Use them at work, learn from them, or build on them.
 
-> **Fintech AI fails in two ways: it states numbers that aren't true, or it says things a regulator doesn't allow.** Everything here is built, and evaluated, against both.
+> **Fintech AI fails in two ways: it states numbers that aren't true, or it says things a regulator doesn't allow.** This project tackles both, starting with the numbers.
 
-> Pre-release (v0.0). Working today: the [Quillfinch synthetic fintech dataset](datasets/quillfinch). Built and tested, not yet released: the [data MCP server](mcp/fintech-data), the [grounding check and eval harness](evals), the [growth-analyst agent](agents/growth-analyst) (live smoke eval passed), two [skills](skills) and [Masterclass 01](masterclasses/01-grounded-fintech-agent). Everything else is planned or in design; see [STATUS.md](STATUS.md) for what's tested and how. First release target: **v0.1 "Grounded Fintech Agent"**.
+> Pre-release (v0.0). The tools for wrong numbers are built and tested. The tools for wrong words are planned for v0.2. [STATUS.md](STATUS.md) shows what was tested, how, and what failed.
 
----
+## Pick your route
 
-## Start here
-
-| You want to… | Start with | Status |
-|---|---|---|
-| Practise growth, commercial or experiment analysis on realistic fintech data with known answers | [Quillfinch dataset](datasets/quillfinch) | **Available** |
-| Connect Claude Code to that data (Codex steps included, unverified) | [`mcp/fintech-data`](mcp/fintech-data) | Tested, including in Claude Code |
-| Give it a CSV and find out why a conversion rate moved, with every number traceable | [`growth-diagnosis`](skills/growth-diagnosis) skill → [`growth-analyst`](agents/growth-analyst) agent | Built; live smoke eval passes (run 3), see STATUS |
-| Check that your agent isn't making numbers up | [Grounding check](evals) | Tested locally |
-| Turn a new product idea into a bet you can lose cheaply, with a calculated stop number | [`zero-to-one-bet-memo`](skills/zero-to-one-bet-memo) skill | Tested in Claude Code; memos can run slightly over the length limit |
-| Build a grounded agent yourself, step by step | [Masterclass 01](masterclasses/01-grounded-fintech-agent) | Built; tester run pending |
-| Review marketing copy against financial-promotion rules | [`finprom-reviewer`](agents/finprom-reviewer) | In design (v0.2) |
-
-## Try it now
-
-```bash
-git clone https://github.com/davidsarikas/trustworthy-fintech-ai.git
-cd trustworthy-fintech-ai
-python datasets/quillfinch/generate.py --seed 42    # stdlib only, about 3 s
-```
-
-Or add the two [skills](skills) to Claude Code, by typing this in it:
+### Product managers: use it on your own work
+No coding needed, but you do need [Claude Code](https://code.claude.com/docs) and Python 3.11+. Type these two commands in Claude Code:
 
 ```
 /plugin marketplace add davidsarikas/trustworthy-fintech-ai
 /plugin install fintech-product-skills@trustworthy-fintech-ai
 ```
 
-The dataset gives you a year of data from **Quillfinch**, a fictional UK/EU payments and FX app, with seven problems planted in it: a segment-level KYC collapse, a mix shift that looks like worse onboarding, a loss-making partner, a pricing leak, a fraud spike, a genuine A/B winner and a fake one. The answers are in its [data card](datasets/quillfinch/DATA_CARD.md), so you can check whether an analyst, human or AI, finds them.
+Then ask in plain words:
+
+| Your question | What you get |
+|---|---|
+| "Why did activation drop? The data is in signups.csv." | When it moved, which customers are behind it, and whether conversion got worse or you're just getting different customers. [See a real answer](skills/growth-diagnosis/tests/claude-code-csv-activation.md). |
+| "We want to build X for Y. Write the bet memo." | One page with the riskiest assumption, the cheapest test, and the result at which you should stop. [See a real answer](skills/zero-to-one-bet-memo/tests/claude-code-stop-number.md). |
+
+Remove names, emails and account numbers from your data first, and check your company allows you to use it with AI tools.
+
+### Developers: build AI that doesn't make numbers up
+
+```bash
+git clone https://github.com/davidsarikas/trustworthy-fintech-ai.git
+cd trustworthy-fintech-ai
+python3 datasets/quillfinch/generate.py --seed 42    # Python 3.11+, nothing to install
+```
+
+| You want to | Start with |
+|---|---|
+| Catch numbers your agent made up, in your own tests, with no API key | [Grounding check and eval harness](evals) |
+| Test an agent on realistic fintech data with known answers | [Quillfinch dataset](datasets/quillfinch) |
+| Give an agent safe, read-only access to that data | [Data MCP server](mcp/fintech-data) |
+| Read a small working agent with its test results | [growth-analyst](agents/growth-analyst) |
+
+### Anyone who wants to learn: build it step by step
+[Masterclass 01](masterclasses/01-grounded-fintech-agent) goes from an empty folder to a checked AI analyst in about 90 minutes, with the expected result shown at most steps.
+
+You can also test yourself on **Quillfinch**, a made-up payments app with a year of data and seven planted patterns, including a collapse in identity checks, a loss-making partner and an A/B test win that isn't real. Try to find them before you open the [answers](datasets/quillfinch/DATA_CARD.md).
 
 ## How it fits together
 
@@ -53,7 +61,7 @@ flowchart LR
 
 - **A skill is the method:** portable `SKILL.md` folders for Claude and Claude Code (Codex install documented, not yet verified).
 - **An agent is a skill, plus read-only tools, plus an eval suite.** Agents draft and advise; people decide.
-- **Two signature checks.** The *grounding check* verifies that every number matches a tool result. The *citation check* verifies that every cited rule exists in a rule pack, quoted exactly.
+- **Two signature checks.** The *grounding check* verifies that every number matches a tool result. The *citation check* (planned for v0.2) will verify that every cited rule exists in a rule pack, quoted exactly.
 
 ## What's inside
 
@@ -64,7 +72,7 @@ flowchart LR
 | [`skills`](skills) | Agent Skills: 0-to-1 bet memo, growth diagnosis, unit economics, experiment readout, fintech AI launch review, eval planning | growth-diagnosis and 0-to-1 bet memo built; the rest planned |
 | [`agents/finprom-reviewer`](agents/finprom-reviewer) | Reviews marketing copy against financial-promotion rules (UK FCA first), cites the rule, suggests a fix, and always requires a human decision | In design |
 | [`agents`](agents) | growth-analyst, commercial-analyst, and later advice-boundary-guard | growth-analyst built and evaluated; the rest planned |
-| [`evals`](evals) | A minimal harness, the grounding check and the citation check, with published results | Harness and grounding check tested locally |
+| [`evals`](evals) | A minimal harness and the grounding check, with published results; the citation check comes in v0.2 | Harness and grounding check tested; citation check planned |
 | [`playbook`](playbook) | Original fintech product frameworks: strategy on a page, decision records, operating cadence | Planned |
 | [`masterclasses`](masterclasses) | Hands-on lessons that each end in a working artefact | Masterclass 01 built |
 | [`jurisdictions`](jurisdictions) | Rule packs (UK FCA, EU ESMA, UAE DFSA, UAE VARA). Fork the repo and add yours. | Planned |
@@ -85,6 +93,6 @@ This project is educational and does **not** provide legal, compliance, financia
 
 ## Contributing and licence
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Code is under [Apache-2.0](LICENSE); documentation and datasets are under [CC BY 4.0](LICENSE-docs) unless stated otherwise.
+Product managers, developers and compliance people are all welcome, and you don't need to write code to help: a confusing step or a wrong answer is a useful report. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Code is under [Apache-2.0](LICENSE); documentation and datasets are under [CC BY 4.0](LICENSE-docs) unless stated otherwise.
 
 Built by [David Sarikas](https://github.com/davidsarikas).
