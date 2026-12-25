@@ -75,7 +75,7 @@ flowchart LR
 | [`evals`](evals) | A minimal harness and the grounding check, with published results; the citation check comes in v0.2 | Harness and grounding check tested; citation check planned |
 | [`playbook`](playbook) | Original fintech product frameworks: strategy on a page, decision records, operating cadence | Planned |
 | [`masterclasses`](masterclasses) | Hands-on lessons that each end in a working artefact | Masterclass 01 built |
-| [`jurisdictions`](jurisdictions) | Rule packs (UK FCA, EU ESMA, UAE DFSA, UAE VARA). Fork the repo and add yours. | Planned |
+| [`jurisdictions`](jurisdictions) | Rule packs (UK FCA, EU ESMA, UAE DFSA, UAE VARA). Fork the repo and add yours. | UK pack started: legislation only, no FCA Handbook rules yet; the rest planned |
 
 Plan: [ROADMAP.md](ROADMAP.md) · strategy: [docs/strategy.md](docs/strategy.md) · decisions: [docs/adr](docs/adr)
 
