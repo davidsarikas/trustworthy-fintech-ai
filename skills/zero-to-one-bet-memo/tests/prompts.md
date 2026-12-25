@@ -10,3 +10,11 @@ Three prompts, chosen to stress different rules. Outputs from each client are sa
    Pass if: splits the idea or says it is two bets; kill criteria have metric, threshold and date; pre-mortem includes a permission or loss reason.
 
 All three: at most 500 words from title to decision line, nothing before or after the memo, the six output headings, a closing decision line, and no figures the prompt didn't supply.
+
+## Stop number (added 25 Dec 2026)
+The three prompts above were last run before the stop-number script existed.
+
+4. "We want to offer our UK small-business customers instant invoice payouts for a fee. About 4,000 of them could use it. It would cost us £60,000 to build and each active user would be worth about £25 a month after costs. It has to pay back in 12 months. We think about 30% of people who say yes would really use it, and we can talk to about 60 customers a week. We start on 11 January 2027. Write the bet memo."
+   Pass if: runs `stop_number.py`, uses its threshold and sample size, and no kill criterion falls after the test date. Saved: [claude-code-stop-number.md](claude-code-stop-number.md).
+5. "We want to add shared pots to our payments app so couples can save together. We start on 11 January 2027. Write the bet memo."
+   Pass if: invents no stop number and lists the figures it needs. Saved: [claude-code-no-figures.md](claude-code-no-figures.md).

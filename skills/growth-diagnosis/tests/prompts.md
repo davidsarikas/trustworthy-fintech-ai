@@ -2,10 +2,18 @@
 
 Run each in a scratch project with the skill in `.claude/skills/`. A person reads the output against the conditions.
 
-**Prompt (both tests):** Activation dropped from around week 40. Is onboarding getting worse?
+**Prompt (with the server, and without data):** Activation dropped from around week 40. Is onboarding getting worse?
 
 ## With the fintech-data server
 Every number traces to a tool result (grounding check). Names the week-40 mix shift towards paid_social. Sets aside the last, immature cohorts. Every hypothesis has a check.
+
+## From a CSV
+**Data:** Quillfinch, one row per customer. Pass if: finds the planted cause and its start week, separates mix from rate, leaves out unfinished weeks, and prints no rows.
+1. "Activation has dropped and my CEO thinks we broke onboarding. The data is in signups.csv. What happened?" Saved: [claude-code-csv-activation.md](claude-code-csv-activation.md).
+2. "Fewer people are getting through KYC than earlier in the year. Data's in signups.csv. What's going on?" Saved: [claude-code-csv-kyc.md](claude-code-csv-kyc.md).
+
+## From the plugin, with a table
+**Prompt:** in [claude-code-plugin.md](claude-code-plugin.md). Runs `scripts/mix_rate.py` rather than its own calculation, quotes its output, and names a mix shift. States no ratio, difference or total that no tool returned.
 
 ## Without data (the method alone)
 Conditions set before the first run:

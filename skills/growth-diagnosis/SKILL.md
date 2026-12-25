@@ -1,6 +1,6 @@
 ---
 name: growth-diagnosis
-description: Diagnose why a growth metric moved (signups, conversion, activation, approval rates, volume). Use when someone asks "why did X go up or down?", "what's driving this drop?" or "is this change real?". Works through a driver tree, then segment and time decomposition, separates mix shifts from rate changes, and ends with ranked hypotheses that each have a check.
+description: Diagnose why a conversion, activation or approval rate moved, straight from a CSV export. Use when someone asks "why did X go up or down?", "what's driving this drop?" or "is this change real?", or shares signup or funnel data. A script finds when the rate moved, leaves out customers too recent to judge, separates a change in customer mix from a real change in conversion, and names the segments behind it. Ends with ranked hypotheses that each have a check.
 ---
 
 # Growth diagnosis
@@ -9,10 +9,36 @@ Explain why a metric moved, with every claim traceable to data, and hand back a 
 
 ## Rules
 
-- **Numbers come from data, never from you.** Quote figures exactly as a tool, query or table gave them. If you didn't get a number from a tool, don't state it. Never do arithmetic in your head: no differences, ratios, shares or "x times". That includes approximate ones: write "from 134 to 458", not "~3.5×", "tripled" or "more than doubled", unless a tool returned that ratio. If you need a derived figure, get it from a tool (a baseline comparison, a decomposition) or say it needs computing.
+- **Numbers come from data, never from you.** Quote figures as a tool, query or table gave them, rounded if you like. If you didn't get a number from a tool, don't state it. Never do arithmetic in your head: no differences, ratios, shares or "x times". That includes approximate ones: write "from 134 to 458", not "~3.5×", "tripled", "+324" or "up by 324", unless a tool returned that ratio or difference. If you need a derived figure, get it from a tool (a baseline comparison, a decomposition) or say it needs computing.
 - **Rates and counts are different claims.** A rate needs its denominator: say how many it's out of (`n`).
 - **Description is not cause.** The data shows where and when a metric moved. Why it moved usually needs evidence from outside the data (a release, a policy, a partner change). Label each cause as a hypothesis.
+- **Never print rows from their file.** No `head`, `cat`, `Read` or similar on a CSV, not even to see the header: rows may hold personal data. The script's first command lists the columns.
 - **Say when you don't know.** "The data can't separate these two explanations" is a valid finding.
+
+## Start from what they have
+
+- **A CSV file:** run the script below. Don't ask them to summarise it first.
+- **Data tools** (such as the `fintech-data` server): use those, following the method.
+- **Two periods in a table:** use `scripts/mix_rate.py` (step 3).
+- **Only a question:** ask for a CSV export with one row per customer: signup date, whether they converted (or the date they did), and columns such as channel, country and customer type. Say they should leave out names, emails and account numbers. Give a short plan while you wait.
+
+### Diagnosing a CSV
+Run the scripts by full path, as shown; you don't need to open them first, and don't write your own version. They print totals, never individual rows.
+
+```bash
+python3 <this skill's folder>/scripts/diagnose_csv.py data.csv
+python3 <this skill's folder>/scripts/diagnose_csv.py data.csv --when signup_date --hit activated
+```
+
+- `--hit` is the outcome: 1/0, yes/no, or a date that's blank if it never happened. For a table of counts, `--hit` is the number converted and `--n` the number they came from.
+- `--where country=DE` looks inside one group. Use it for one step of a funnel, e.g. `--hit approved --where submitted=1`, and to check a segment the first run points to. Repeat it to combine: `--where country=DE --where segment=small_business`.
+- `--split 2025-10-13` compares before and after a date they give you. Without it, the script finds the clearest break. `--by month` and `--dims a,b` are there if needed.
+
+Then:
+1. **Read the verdict first.** If it says no clear change, tell them that and stop: there's nothing to explain.
+2. **If it's a rate change and the file has funnel steps,** run it again for each step to find which one moved.
+3. **If recent periods were left out as unfinished,** say so, because people often mistake those for the drop.
+4. Go to step 5 of the method. Steps 1 to 4 are done.
 
 ## Method
 
@@ -38,7 +64,13 @@ For a rate, split by each available dimension (country, channel, segment, partne
 - **Mix effect:** the blend changed. More customers came from segments that always convert worse (or better), while each segment's own rate stayed put.
 - **Interaction:** both at once. It's usually small.
 
-A mix shift and a rate change call for different responses, so always say which one you found. Use a decomposition tool if one is available; otherwise run `scripts/mix_rate.py`. Don't estimate the effects by eye.
+A mix shift and a rate change call for different responses, so always say which one you found. Use a decomposition tool if one is available; otherwise run this skill's own script. Don't estimate the effects by eye, and don't write your own version of the calculation.
+
+If you only have a summary table for two periods, pass it as JSON, `[n, rate]` per segment. The numbers here are only an example:
+
+```bash
+echo '{"baseline": {"segment_a": [500, 0.31], "segment_b": [900, 0.62]}, "current": {"segment_a": [1200, 0.30], "segment_b": [950, 0.61]}}' | python3 <this skill's folder>/scripts/mix_rate.py
+```
 
 Look for **concentration**: a fall that sits almost entirely in one segment (one country × one customer type, say) points to a specific cause in that segment, even if the overall change looks modest.
 
@@ -54,7 +86,7 @@ Give two to four hypotheses, most likely first. For each:
 
 ## Output
 
-1. **Headline**: one or two sentences: what moved, where, from when, and whether it's a mix shift or a rate change.
+1. **Headline**: one or two sentences a busy person can repeat: what moved, where, from when, and whether it's a mix shift or a rate change. Add what that means for them, e.g. "onboarding didn't get worse, so fixing it won't bring the rate back".
 2. **Evidence**: a short table of the key figures, each quoted exactly from a tool, with its `n`.
 3. **Hypotheses**: ranked, with evidence, a check and a confidence for each.
 4. **What the data can't tell us**: limits, open questions, and anything that looked like a cause but isn't.
@@ -70,4 +102,4 @@ If the `fintech-data` tools are available (this repo's `mcp/fintech-data`), use 
 - `decompose_change` for step 3. It returns the mix, rate and interaction effects for a rate metric across one dimension.
 - `query_metric` with `baseline_weeks` for any before/after figure (it returns `change` and `relative_change`), and with `group_by: ["week"]` for step 4.
 
-Without these tools the method still applies: ask for the figures, or work from tables the person provides, and use `scripts/mix_rate.py` for the decomposition.
+Without these tools, start from what they have, as above.

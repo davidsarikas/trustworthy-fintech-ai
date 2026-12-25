@@ -1,8 +1,8 @@
 # growth-diagnosis skill
 
-> A portable Agent Skill that teaches an assistant to explain why a growth metric moved: driver tree, segment and time decomposition, mix shift or rate change, and ranked hypotheses that each come with a check.
+> A portable Agent Skill that reads your CSV export and explains why a conversion rate moved: when it started, whether customers changed or conversion did, which segments are behind it, and what to check next.
 
-**Module:** PM Skills · **Status:** see [STATUS.md](../../STATUS.md) (R5) · **Needs:** nothing (Python 3.11+ for the optional script)
+**Module:** PM Skills · **Status:** see [STATUS.md](../../STATUS.md) (R5) · **Needs:** Python 3.11+, nothing to install
 
 ## Why it exists
 "Why did activation drop?" is one of the most common questions a product team asks, and one of the easiest to answer wrongly. The classic mistake is to read a **mix shift** (more customers from a channel that always converts worse) as a **rate change** (onboarding got worse), and then fix the wrong thing. This skill makes the assistant rule out boring explanations first, separate mix from rate with arithmetic rather than by eye, and hand back hypotheses a person can check rather than a confident story.
@@ -22,9 +22,20 @@ In Claude Code, the quickest way is the [two-command plugin install](../README.m
 In the Claude apps, upload the folder as a ZIP under Settings, Capabilities, Skills.
 
 ## Quickstart
-Ask: *"Our activation rate fell from 41% to 35% after week 40. Here's activation by channel for both periods: [table]. Why?"* The skill tells the assistant to pin down the change, check it's real, find the moving branch of the driver tree, run the mix/rate decomposition and return ranked hypotheses.
+Put a CSV export in your project folder and ask: *"Why did activation drop? The data is in signups.csv."*
 
-The decomposition script runs on its own:
+One row per customer is enough: a signup date, whether they converted (1/0, yes/no, or a date), and any columns you'd split by, such as channel, country or customer type. A summary table with counts works too. Leave out names, emails and account numbers.
+
+You get back what moved, when it started, whether it's a change in customer mix or in conversion itself, which segments are behind it, and what to check next.
+
+The script also runs without an assistant:
+
+```bash
+python skills/growth-diagnosis/scripts/diagnose_csv.py signups.csv                                      # lists the columns
+python skills/growth-diagnosis/scripts/diagnose_csv.py signups.csv --when signup_date --hit activated   # diagnoses
+```
+
+If you only have two periods in a table, use the smaller script:
 
 ```bash
 echo '{"baseline": {"paid_social": [1000, 0.25], "organic": [3000, 0.48]},
@@ -35,10 +46,13 @@ echo '{"baseline": {"paid_social": [1000, 0.25], "organic": [3000, 0.48]},
 The output shows the overall change split into `mix_effect`, `rate_effect` and `interaction_effect`, which add up to the change exactly, with the same split per segment.
 
 ## Worked example
+For a full answer from a raw CSV, see [tests/claude-code-csv-activation.md](tests/claude-code-csv-activation.md): "my CEO thinks we broke onboarding", and the data says otherwise.
+
 On the Quillfinch dataset, with the [fintech-data server](../../mcp/fintech-data) connected: activation fell from 0.4151 (weeks 30–39) to 0.3526 (weeks 40–48). `decompose_change` by channel attributes -0.0611 of the -0.0624 change to mix and -0.004 to rate. So onboarding didn't get worse: the blend of signups moved towards a low-activation channel. That's planted pattern P2 in the [data card](../../datasets/quillfinch/DATA_CARD.md).
 
 ## How it works
 - [`SKILL.md`](SKILL.md): the method in five steps, the output format, and how to use the fintech-data tools if they're present.
+- [`scripts/diagnose_csv.py`](scripts/diagnose_csv.py): leaves out recent periods that look unfinished, finds the clearest break, compares equal periods either side, splits the change into mix and rate for every column, and names the segments and pairs of segments that moved. Stdlib only, runs locally, prints totals and never individual rows.
 - [`scripts/mix_rate.py`](scripts/mix_rate.py): the decomposition, stdlib only. The MCP server's `decompose_change` tool imports this file, so the calculation exists once.
 
 ## Evaluation
@@ -47,8 +61,11 @@ On the Quillfinch dataset, with the [fintech-data server](../../mcp/fintech-data
 - **Last result:** see [STATUS.md](../../STATUS.md).
 
 ## Limitations
+- **It can still state simple ratios it worked out itself**, such as "quadrupled" or "roughly half", although its rules say not to. Check those before you repeat them.
 - Without data it gives you a plan and asks for the figures it needs; it doesn't rank hypotheses until it has them.
-- It diagnoses one metric at a time. It doesn't do forecasting, significance testing or experiment readouts (that's the planned experiment-readout skill).
+- It diagnoses one metric at a time. The CSV script says whether a change is bigger than chance would give, but it doesn't do forecasting or experiment readouts (that's the planned experiment-readout skill).
+- **It finds one break.** If a rate moved twice, or drifted slowly, use `--split` or `--where` to look at each part. In a check on 300 random datasets with no real change, it raised a false alarm in 10.
+- **Column names and segment names go to your assistant**, with the totals. Rows don't, unless you or the assistant open the file.
 - The decomposition works on rates with a known denominator. Additive metrics (revenue, volume) need a different split.
 - It can say where and when a metric moved. Why is always a hypothesis until someone confirms it outside the data.
 
