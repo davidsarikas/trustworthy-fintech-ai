@@ -47,6 +47,7 @@ On the Quillfinch dataset, with the [fintech-data server](../../mcp/fintech-data
 - **Last result:** see [STATUS.md](../../STATUS.md).
 
 ## Limitations
+- Without data it gives you a plan and asks for the figures it needs; it doesn't rank hypotheses until it has them.
 - It diagnoses one metric at a time. It doesn't do forecasting, significance testing or experiment readouts (that's the planned experiment-readout skill).
 - The decomposition works on rates with a known denominator. Additive metrics (revenue, volume) need a different split.
 - It can say where and when a metric moved. Why is always a hypothesis until someone confirms it outside the data.
