@@ -15,8 +15,8 @@ Resource IDs (R1–R15) and their acceptance criteria are in [docs/strategy.md �
 | P0 | R9 growth-analyst agent and eval suite | R2, R5, R13 | v0.1 (built; live smoke eval passes on runs 2 and 3, see STATUS) |
 | P0 | R3 zero-to-one-bet-memo skill | — | v0.1 (tested in Claude Code; memos can run over 500 words, accepted as a known limitation) |
 | P0 | R15 Masterclass 01 and fresh-clone test | all of the above | v0.1 (built; tester run pending) |
-| P1 | UK FCA financial-promotions rule pack: source and reuse-terms review first | — | v0.2 |
-| P1 | Citation check (in `evals/`) | R12 | v0.2 |
+| P1 | UK FCA financial-promotions rule pack: source and reuse-terms review first | FCA API token, or rules copied by hand | v0.2 (legislation in; Handbook rules to do) |
+| P1 | Citation check (in `evals/`) | R12 | v0.2 (built and tested on hand-written answers) |
 | P1 | R11 finprom-reviewer agent and labelled synthetic eval set | UK FCA pack, citation check | v0.2 |
 | P1 | R4 unit-economics-review skill | R1 | v0.2 |
 | P1 | R10 commercial-analyst agent | R2, R4, R13 | v0.2 |

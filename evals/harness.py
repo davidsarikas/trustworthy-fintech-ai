@@ -7,7 +7,7 @@
 cases.jsonl  {"id", "question", "checks": [{"type": ..., ...}]}
 runs.jsonl   {"case_id", "answer", "tool_results", "model", "latency_ms", "cost_usd"}
 
-Check types: grounding, contains, not_contains, regex. Exit code 1 if any --min threshold
+Check types: grounding, citation, contains, not_contains, regex. Exit code 1 if any --min threshold
 fails or a case has no run. Stdlib only; no API key (replay mode).
 """
 
@@ -21,6 +21,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+from citation import check as citation  # noqa: E402
+from citation import load_pack  # noqa: E402
 from grounding import check as grounding  # noqa: E402
 
 
@@ -31,6 +33,10 @@ def run_check(c: dict, case: dict, run: dict) -> tuple[bool, str]:
             answer, run.get("tool_results", []), case.get("question", ""), c.get("allow", ())
         )
         return r["passed"], "ungrounded: " + ", ".join(r["ungrounded"]) if r["ungrounded"] else ""
+    if kind == "citation":
+        r = citation(answer, load_pack(c["pack"]), case.get("question", ""), c.get("min", 0))
+        why = "; ".join(f"{p['cited']}: {p['why']}" for p in r["problems"])
+        return r["passed"], why or ("" if r["passed"] else "too few verified citations")
     if kind == "contains":
         missing = [t for t in c["values"] if t.lower() not in answer.lower()]
         return not missing, f"missing: {missing}" if missing else ""

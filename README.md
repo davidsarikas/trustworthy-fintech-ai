@@ -61,7 +61,7 @@ flowchart LR
 
 - **A skill is the method:** portable `SKILL.md` folders for Claude and Claude Code (Codex install documented, not yet verified).
 - **An agent is a skill, plus read-only tools, plus an eval suite.** Agents draft and advise; people decide.
-- **Two signature checks.** The *grounding check* verifies that every number matches a tool result. The *citation check* (planned for v0.2) will verify that every cited rule exists in a rule pack, quoted exactly.
+- **Two signature checks.** The *grounding check* verifies that every number matches a tool result. The *citation check* verifies that every cited rule exists in a rule pack, quoted exactly. It has been tested on hand-written answers, but not yet on an AI agent's.
 
 ## <img src="docs/icons/folder.svg" width="26" alt=""> What's inside
 
@@ -72,7 +72,7 @@ flowchart LR
 | [`skills`](skills) | Agent Skills: 0-to-1 bet memo, growth diagnosis, unit economics, experiment readout, fintech AI launch review, eval planning | growth-diagnosis and 0-to-1 bet memo built; the rest planned |
 | [`agents/finprom-reviewer`](agents/finprom-reviewer) | Reviews marketing copy against financial-promotion rules (UK FCA first), cites the rule, suggests a fix, and always requires a human decision | In design |
 | [`agents`](agents) | growth-analyst, commercial-analyst, and later advice-boundary-guard | growth-analyst built and evaluated; the rest planned |
-| [`evals`](evals) | A minimal harness and the grounding check, with published results; the citation check comes in v0.2 | Harness and grounding check tested; citation check planned |
+| [`evals`](evals) | A minimal harness, the grounding check and the citation check, with published results | Tested; the citation check hasn't been used on an AI agent yet |
 | [`playbook`](playbook) | Original fintech product frameworks: strategy on a page, decision records, operating cadence | Planned |
 | [`masterclasses`](masterclasses) | Hands-on lessons that each end in a working artefact | Masterclass 01 built |
 | [`jurisdictions`](jurisdictions) | Rule packs (UK FCA, EU ESMA, UAE DFSA, UAE VARA). Fork the repo and add yours. | UK pack started: legislation only, no FCA Handbook rules yet; the rest planned |
