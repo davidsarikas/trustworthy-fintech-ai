@@ -73,7 +73,7 @@ flowchart LR
 | [`agents/finprom-reviewer`](agents/finprom-reviewer) | Reviews marketing copy against financial-promotion rules (UK FCA first), cites the rule, suggests a fix, and always requires a human decision | In design |
 | [`agents`](agents) | growth-analyst, commercial-analyst, and later advice-boundary-guard | growth-analyst built and evaluated; the rest planned |
 | [`evals`](evals) | A minimal harness, the grounding check and the citation check, with published results | Tested; the citation check hasn't been used on an AI agent yet |
-| [`playbook`](playbook) | Original fintech product frameworks: strategy on a page, decision records, operating cadence | Planned |
+| [`playbook`](playbook) | Strategy on a page, decision record, weekly business review and quarterly bet review, each with a filled example that tells one connected story | Tested locally |
 | [`masterclasses`](masterclasses) | Hands-on lessons that each end in a working artefact | Masterclass 01 built |
 | [`jurisdictions`](jurisdictions) | Rule packs (UK FCA, EU ESMA, UAE DFSA, UAE VARA). Fork the repo and add yours. | UK pack started: legislation only, no FCA Handbook rules yet; the rest planned |
 

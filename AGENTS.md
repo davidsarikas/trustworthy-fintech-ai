@@ -52,6 +52,7 @@ Add each command here in the same commit as the code it runs.
 - `ruff check . && ruff format --check .`: lint and format, as CI runs them
 - `python mcp/fintech-data/server.py`: the R2 data server on stdio (needs the dataset generated first)
 - `python evals/harness.py --cases C.jsonl --runs R.jsonl --min grounding=1.0`: score recorded runs (R12)
+- `python playbook/weekly_review.py --week 44`: weekly business review tables (R14; needs the dataset generated first)
 - `python -m pip install --group agent`: runtime deps for live agent runs (mcp, anthropic)
 - `python agents/growth-analyst/growth_analyst.py ask "..."` / `... eval`: R9 live question / live eval run (needs Claude API credentials; billed)
 

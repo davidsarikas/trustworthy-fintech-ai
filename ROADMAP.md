@@ -23,7 +23,7 @@ Resource IDs (R1–R15) and their acceptance criteria are in [docs/strategy.md �
 | P2 | R6 experiment-readout skill | R1 | v0.3 |
 | P2 | R7 fintech-ai-launch-review skill | — | v0.3 |
 | P2 | R8 ai-eval-plan skill | R12 | v0.3 |
-| P2 | R14 playbook cadence kit | R2 | v0.3 |
+| P2 | R14 playbook cadence kit (built early, 26 Dec 2026) | R2 | v0.3 |
 | P2 | Release ZIPs (no-code path), Claude Code plugin marketplace, OpenAI adapter for agents | skills and agents exist | v0.3 |
 | P2 | Contributor onboarding: issue templates, good-first-issues, a guide to contributing rule packs | — | v0.3 |
 | Later | advice-boundary-guard, MCP rule lookup, EU/ESMA and UAE DFSA/VARA packs, Masterclasses 02+, **only** where demand shows up in issues | — | — |
