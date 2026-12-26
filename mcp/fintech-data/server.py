@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Read-only MCP server over the Quillfinch synthetic dataset (R2).
 
-Four tools: describe_dataset, query_metric, funnel and decompose_change. Agents should take
-every number they quote from these tools. The dataset's injected patterns are never exposed
-here: they're the exam answers that evals check against.
+Five tools: describe_dataset, query_metric, funnel, decompose_change and unit_economics. Agents
+should take every number they quote from these tools. The dataset's injected patterns are never
+exposed here: they're the exam answers that evals check against.
 
     python mcp/fintech-data/server.py                  # stdio transport
     QUILLFINCH_DATA=/path/to/out python mcp/...        # another generated copy
@@ -16,6 +16,7 @@ import os
 import sqlite3
 import sys
 import threading
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -24,9 +25,11 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 ROOT = Path(__file__).resolve().parents[2]
-# One implementation per calculation: the decomposition lives with the skill that teaches it.
-sys.path.insert(0, str(ROOT / "skills" / "growth-diagnosis" / "scripts"))
+# One implementation per calculation: each lives with the skill that teaches it.
+for _skill in ("growth-diagnosis", "unit-economics-review"):
+    sys.path.insert(0, str(ROOT / "skills" / _skill / "scripts"))
 from mix_rate import decompose  # noqa: E402
+from unit_economics import by_group, heavy_costs, too_new  # noqa: E402
 
 DATA_DIR = Path(os.environ.get("QUILLFINCH_DATA", ROOT / "datasets" / "quillfinch" / "out"))
 WEEK0, LAST_WEEK = "2025-01-06", 51
@@ -171,13 +174,20 @@ CREATE TABLE steps AS SELECT customer_id,
   MAX(step = 'first_deposit') AS deposited, MAX(step = 'first_transfer') AS activated
   FROM onboarding_events GROUP BY customer_id;
 CREATE TABLE contrib AS SELECT customer_id,
-  SUM(fx_spread_gbp + fee_gbp + interchange_gbp - cost_gbp) AS contribution
+  SUM(fx_spread_gbp + fee_gbp + interchange_gbp - cost_gbp) AS contribution,
+  SUM(fx_spread_gbp + fee_gbp + interchange_gbp) AS revenue, SUM(cost_gbp) AS cost
   FROM transactions GROUP BY customer_id;
+CREATE TABLE lost AS SELECT customer_id,
+  SUM((outcome = 'lost') * amount_gbp + chargeback_fee_gbp) AS dispute_cost
+  FROM disputes GROUP BY customer_id;
 CREATE TABLE cust AS SELECT c.customer_id, c.signup_week AS week, c.segment, c.country,
   c.channel, CASE c.partner_id WHEN '' THEN 'none' ELSE c.partner_id END AS partner_id, c.plan,
   c.acquisition_cost_gbp AS cac, s.submitted, s.approved, s.deposited, s.activated,
-  COALESCE(k.contribution, 0) AS contribution
-  FROM customers c JOIN steps s USING (customer_id) LEFT JOIN contrib k USING (customer_id);
+  COALESCE(k.contribution, 0) AS contribution, c.signup_date,
+  COALESCE(k.revenue, 0) AS revenue, COALESCE(k.cost, 0) AS cost,
+  COALESCE(l.dispute_cost, 0) AS dispute_cost
+  FROM customers c JOIN steps s USING (customer_id) LEFT JOIN contrib k USING (customer_id)
+  LEFT JOIN lost l USING (customer_id);
 CREATE TABLE txn AS SELECT
   CAST((julianday(t.txn_date) - julianday('{WEEK0}')) / 7 AS INTEGER) AS week, t.type,
   CASE t.corridor WHEN '' THEN 'none' ELSE t.corridor END AS corridor,
@@ -232,19 +242,27 @@ def _weeks(weeks: list[int] | None, name: str) -> list[int] | None:
     return list(weeks)
 
 
-def _run(metric, group_by, filters, weeks) -> list[dict]:
-    _load()  # filter validation below needs the dimension values
-    base, expr, unit, _, denom, extra = METRICS[metric]
-    where, params = [extra] if extra else [], []
+def _where(name, base, filters) -> tuple[list[str], list]:
+    """Validated filters as SQL conditions and their parameters."""
+    _load()  # validation needs the dimension values
+    where, params = [], []
     for dim, values in (filters or {}).items():
         if dim not in DIMS[base]:
-            raise ToolError(f"Can't filter {metric} by {dim!r}. Allowed: {', '.join(DIMS[base])}.")
+            raise ToolError(f"Can't filter {name} by {dim!r}. Allowed: {', '.join(DIMS[base])}.")
         values = [values] if isinstance(values, str) else list(values)
         bad = sorted(set(values) - set(_values[dim]))
         if not values or bad:
             raise ToolError(f"Unknown {dim} value(s) {bad}. Allowed: {', '.join(_values[dim])}.")
         where.append(f"{dim} IN ({','.join('?' * len(values))})")
         params += values
+    return where, params
+
+
+def _run(metric, group_by, filters, weeks) -> list[dict]:
+    base, expr, unit, _, denom, extra = METRICS[metric]
+    where, params = _where(metric, base, filters)
+    if extra:
+        where.append(extra)
     if weeks:
         where.append("week BETWEEN ? AND ?")
         params += weeks
@@ -449,6 +467,75 @@ def decompose_change(
         "segments": [
             {k: v if k == "segment" else r4(v) for k, v in row.items()} for row in d["segments"]
         ],
+    }
+
+
+@mcp.tool(annotations=READ_ONLY)
+def unit_economics(
+    group_by: str,
+    filters: dict[str, list[str]] | None = None,
+    signed_up_before_week: int | None = None,
+) -> dict[str, Any]:
+    """What each group of customers cost to win and has earned back so far, worst first.
+
+    Earned = transaction revenue - transaction costs - dispute losses, to date. Not a forecast.
+    earned_each is also the most that could have been paid to win one of those customers.
+    left_total_gbp: earned minus cost to win, for the whole group. Negative = not paid back.
+    too_new: groups with much newer customers. Before judging them, call this again with
+    signed_up_before_week set to suggested_week.
+    stands_out: costs that take far more of one group's revenue than of everyone's.
+    group_by: one of segment, country, channel, partner_id, plan.
+    """
+    if group_by not in CUSTOMER_DIMS:
+        raise ToolError(f"group_by must be one of: {', '.join(CUSTOMER_DIMS)}.")
+    week = signed_up_before_week
+    if week is not None and not 1 <= week <= LAST_WEEK:
+        raise ToolError(f"signed_up_before_week must be from 1 to {LAST_WEEK}.")
+    day0 = date.fromisoformat(WEEK0)
+    before = str(day0 + timedelta(weeks=week)) if week else None
+    where, params = _where("unit_economics", COHORT, filters)
+    costs = ("transaction_costs", "dispute_losses")
+    sql = (
+        f"SELECT {group_by}, signup_date, CAST(cac AS TEXT) AS cac, CAST(revenue AS TEXT) AS "
+        f"revenue, CAST(cost AS TEXT) AS {costs[0]}, CAST(dispute_cost AS TEXT) AS {costs[1]} "
+        "FROM cust" + (f" WHERE {' AND '.join(where)}" if where else "")
+    )
+    args = (_query(sql, params), ("cac",), ("revenue",), costs)
+    try:
+        groups, everyone = (
+            by_group(args[0], by, *args[1:], when="signup_date", before=before)[0]
+            for by in (group_by, None)
+        )
+    except ValueError as e:
+        raise ToolError(str(e)) from None
+
+    def row(g: dict) -> dict:
+        n = g["count"]
+        return {
+            "customers": int(n),
+            "cost_to_win_each_gbp": round(g["cac"] / n, 2),
+            "earned_each_gbp": round(g["earned"] / n, 2),
+            "left_each_gbp": round(g["net"] / n, 2),
+            "earned_per_1_spent": None if g["ratio"] is None else round(g["ratio"], 2),
+            "left_total_gbp": round(g["net"], 2),
+            "average_age_days": round(g["age_days"]),
+            "share_of_revenue": {
+                c: round(v / g["revenue"], 4) if g["revenue"] else None
+                for c, v in g["costs"].items()
+            },
+            "dispute_losses_gbp": round(g["costs"]["dispute_losses"], 2),
+        }
+
+    return {
+        "group_by": group_by,
+        "filters": filters or {},
+        "signed_up_before_week": week,
+        "groups": [{group_by: g["group"], **row(g)} for g in groups],
+        "everyone": row(everyone[0]),
+        "too_new": too_new(groups),
+        "suggested_week": (groups[0]["halfway"] - day0).days // 7,
+        "stands_out": heavy_costs(groups),
+        "not_included": "Plan fees, interest on balances, support, rewards and identity checks.",
     }
 
 

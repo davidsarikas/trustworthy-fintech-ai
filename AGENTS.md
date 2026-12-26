@@ -56,6 +56,7 @@ Add each command here in the same commit as the code it runs.
 - `python skills/unit-economics-review/scripts/unit_economics.py --help`: unit economics from figures or a CSV (R4)
 - `python -m pip install --group agent`: runtime deps for live agent runs (mcp, anthropic)
 - `python agents/growth-analyst/growth_analyst.py ask "..."` / `... eval`: R9 live question / live eval run (needs Claude API credentials; billed)
+- `python agents/commercial-analyst/commercial_analyst.py ask "..."` / `... eval`: the same for R10
 
 Tests live next to the code they test (`<folder>/**/test_*.py`). Give each test file a unique name.
 

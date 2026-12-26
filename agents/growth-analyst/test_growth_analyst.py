@@ -73,7 +73,7 @@ def test_loop_records_real_tool_results_and_cost(data_dir, monkeypatch):
     assert rec["cost_usd"] == pytest.approx(2 * (4000 + 4000 + 100) / 1e6)
     sent = client.requests[1]["messages"][-1]["content"][0]
     assert sent["tool_use_id"] == "t1" and sent["is_error"] is False
-    assert {t["name"] for t in client.requests[0]["tools"]} >= {"query_metric", "decompose_change"}
+    assert {t["name"] for t in client.requests[0]["tools"]} == set(ga.TOOLS)
     assert check(rec["answer"], rec["tool_results"])["passed"]
 
 

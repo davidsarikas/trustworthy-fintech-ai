@@ -38,7 +38,7 @@ python3 datasets/quillfinch/generate.py --seed 42    # Python 3.11+, nothing to 
 | Catch numbers your agent made up, in your own tests, with no API key | [Grounding check and eval harness](evals) |
 | Test an agent on realistic fintech data with known answers | [Quillfinch dataset](datasets/quillfinch) |
 | Give an agent safe, read-only access to that data | [Data MCP server](mcp/fintech-data) |
-| Read a small working agent with its test results | [growth-analyst](agents/growth-analyst) |
+| Read a small working agent with its test results | [growth-analyst](agents/growth-analyst) or [commercial-analyst](agents/commercial-analyst) |
 
 ### <img src="docs/icons/learn.svg" width="26" alt=""> Anyone who wants to learn: build it step by step
 [Masterclass 01](masterclasses/01-grounded-fintech-agent) goes from an empty folder to a checked AI analyst in about 90 minutes, with the expected result shown at most steps.
@@ -71,7 +71,7 @@ flowchart LR
 | [`mcp`](mcp) | Read-only MCP servers: fintech data first, rule lookup later | fintech-data tested locally |
 | [`skills`](skills) | Agent Skills: 0-to-1 bet memo, growth diagnosis, unit economics, experiment readout, fintech AI launch review, eval planning | growth-diagnosis, 0-to-1 bet memo and unit economics built; the rest planned |
 | [`agents/finprom-reviewer`](agents/finprom-reviewer) | Reviews marketing copy against financial-promotion rules (UK FCA first), cites the rule, suggests a fix, and always requires a human decision | In design |
-| [`agents`](agents) | growth-analyst, commercial-analyst, and later advice-boundary-guard | growth-analyst built and evaluated; the rest planned |
+| [`agents`](agents) | growth-analyst, commercial-analyst, and later advice-boundary-guard | growth-analyst and commercial-analyst built and evaluated; the rest planned |
 | [`evals`](evals) | A minimal harness, the grounding check and the citation check, with published results | Tested; the citation check hasn't been used on an AI agent yet |
 | [`playbook`](playbook) | Strategy on a page, decision record, weekly business review and quarterly bet review, each with a filled example that tells one connected story | Tested locally |
 | [`masterclasses`](masterclasses) | Hands-on lessons that each end in a working artefact | Masterclass 01 built |

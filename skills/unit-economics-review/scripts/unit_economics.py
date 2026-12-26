@@ -317,6 +317,12 @@ def by_group(rows, by, cac, revenue, cost, count=None, when=None, before=None):
     return sorted(out, key=lambda r: (r["ratio"] is None, r["ratio"] or 0, r["net"])), notes
 
 
+def too_new(groups: list[dict]) -> list[str]:
+    """Groups whose customers are much newer than average, so not yet comparable."""
+    mean = sum(g["age_days"] * g["count"] for g in groups) / sum(g["count"] for g in groups)
+    return [g["group"] for g in groups if g["age_days"] < 0.75 * mean]
+
+
 def heavy_costs(groups: list[dict]) -> list[str]:
     """Costs that take at least twice as much of one group's revenue as of everyone's."""
     out, total = [], sum(g["revenue"] for g in groups)
@@ -357,8 +363,7 @@ def table(rows, by, cac, revenue, cost, count=None, when=None, before=None) -> s
         out.append("| " + " | ".join(cells) + " |")
     out.append("")
     if when:
-        mean = sum(g["age_days"] * g["count"] for g in groups) / sum(g["count"] for g in groups)
-        young = [g["group"] for g in groups if g["age_days"] < 0.75 * mean]
+        young = too_new(groups)
         if young:
             out.append(
                 f"TOO NEW TO COMPARE: {', '.join(young)}. Their customers are much newer than "

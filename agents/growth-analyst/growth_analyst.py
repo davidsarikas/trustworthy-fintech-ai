@@ -30,7 +30,12 @@ MODEL, EFFORT, MAX_TURNS = "claude-opus-5-5", "high", 20
 
 # USD per million tokens: input, output, cache write (5-minute TTL), cache read.
 # Source: Claude API pricing, checked 20 Dec 2026. Unknown models get cost_usd = None.
-PRICES = {"claude-opus-5-5": (4.00, 20.00, 5.00, 0.20)}
+PRICES = {
+    "claude-opus-5-5": (4.00, 20.00, 5.00, 0.20),
+    "claude-opus-5-6": (4.00, 20.00, 5.00, 0.20),  # checked 26 Dec 2026
+}
+# Only the tools this agent was evaluated with, even if the server offers more.
+TOOLS = ("describe_dataset", "query_metric", "funnel", "decompose_change")
 
 AGENT_RULES = """
 
@@ -49,10 +54,10 @@ You advise; you don't decide or recommend spending, pricing or compliance action
 """
 
 
-def system_prompt() -> str:
-    text = SKILL.read_text(encoding="utf-8")
+def system_prompt(skill: Path = SKILL, rules: str = AGENT_RULES) -> str:
+    text = skill.read_text(encoding="utf-8")
     body = text.split("---", 2)[2] if text.startswith("---") else text  # drop frontmatter
-    return body.strip() + AGENT_RULES
+    return body.strip() + rules
 
 
 def cost_usd(model: str, usage: Any) -> float | None:
@@ -74,6 +79,8 @@ async def run(
     model: str = MODEL,
     effort: str = EFFORT,
     max_turns: int = MAX_TURNS,
+    system: str | None = None,
+    allowed: tuple[str, ...] = TOOLS,
 ) -> dict[str, Any]:
     """Answer one question. Returns a run record in the harness's runs.jsonl shape."""
     from mcp import Client, StdioServerParameters
@@ -92,13 +99,14 @@ async def run(
         tools = [
             {"name": t.name, "description": t.description or "", "input_schema": t.input_schema}
             for t in (await mcp.list_tools()).tools
+            if t.name in allowed
         ]
         messages: list[dict[str, Any]] = [{"role": "user", "content": question}]
         for turn in range(1, max_turns + 1):  # noqa: B007 (turn is recorded after the loop)
             resp = await client.beta.messages.create(
                 model=model,
                 max_tokens=16000,
-                system=system_prompt(),
+                system=system or system_prompt(),
                 tools=tools,
                 messages=messages,
                 output_config={"effort": effort},
@@ -153,24 +161,28 @@ async def run(
 async def run_eval(cases_path: Path, out_path: Path, **kw) -> None:
     cases = [json.loads(line) for line in cases_path.read_text().splitlines() if line.strip()]
     with out_path.open("w", encoding="utf-8") as f:
-        for case in cases:
+
+        async def one(case: dict) -> None:
             rec = await run(case["question"], **kw)
             f.write(json.dumps({"case_id": case["id"], **rec}, ensure_ascii=False) + "\n")
             f.flush()
             print(f"{case['id']}: {rec['turns']} turns, {rec['latency_ms']} ms, ${rec['cost_usd']}")
 
+        await asyncio.gather(*(one(c) for c in cases))
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--model", default=MODEL)
+
+def main(argv=None, evals: Path = EVALS, model: str = MODEL, about: str = __doc__, **agent) -> int:
+    """The command line. commercial-analyst reuses it with its own cases, model and `agent` args."""
+    ap = argparse.ArgumentParser(description=about.splitlines()[0])
+    ap.add_argument("--model", default=model)
     ap.add_argument("--effort", default=EFFORT)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("ask").add_argument("question")
     ev = sub.add_parser("eval")
-    ev.add_argument("--cases", type=Path, default=EVALS / "cases.jsonl")
-    ev.add_argument("--out", type=Path, default=EVALS / "runs.jsonl")
+    ev.add_argument("--cases", type=Path, default=evals / "cases.jsonl")
+    ev.add_argument("--out", type=Path, default=evals / "runs.jsonl")
     a = ap.parse_args(argv)
-    kw = {"model": a.model, "effort": a.effort}
+    kw = {"model": a.model, "effort": a.effort, **agent}
     if a.cmd == "ask":
         rec = asyncio.run(run(a.question, **kw))
         print(rec["answer"])
@@ -183,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     sys.path.insert(0, str(ROOT / "evals"))
     from harness import main as harness
 
-    thresholds = json.loads((EVALS / "thresholds.json").read_text())
+    thresholds = json.loads((evals / "thresholds.json").read_text())
     mins = [x for k, v in thresholds.items() for x in ("--min", f"{k}={v}")]
     report = str(a.out.with_suffix(".md"))
     return harness(["--cases", str(a.cases), "--runs", str(a.out), *mins, "--report", report])
@@ -201,10 +213,14 @@ def _leaves(e: BaseException) -> list[BaseException]:
     return [e]
 
 
-if __name__ == "__main__":
+def cli(entry=main) -> None:
     try:
-        sys.exit(main())
+        sys.exit(entry())
     except BaseExceptionGroup as e:  # the MCP client wraps errors in task groups
         if any("authentication method" in str(x) for x in _leaves(e)):
             sys.exit(NO_CREDENTIALS)
         raise
+
+
+if __name__ == "__main__":
+    cli()

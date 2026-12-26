@@ -58,7 +58,7 @@ flowchart LR
 ```
 
 - **Instructions:** the skill's `SKILL.md`, plus a short section on the agent's situation and the number rule. The method text isn't copied into the agent.
-- **Tools:** whatever the MCP server lists (`describe_dataset`, `query_metric`, `funnel`, `decompose_change`). The server does all the arithmetic.
+- **Tools:** the four it was evaluated with (`describe_dataset`, `query_metric`, `funnel`, `decompose_change`), even though the MCP server now offers more. The server does all the arithmetic.
 - **Loop:** a manual Messages API tool loop (`claude-opus-5-5`, adaptive thinking, effort `high`, prompt caching, at most 20 turns). It's manual rather than the SDK's tool runner so that it can record every tool result for the grounding check. Server-side refusal fallback (`fallbacks: "default"`) is on, so a declined request is retried on a fallback model rather than failing.
 - **Cost:** computed from each response's token usage at the prices in `PRICES` (checked 20 Dec 2026).
 
@@ -78,6 +78,6 @@ flowchart LR
 - If a refusal fallback serves a turn, that turn's cost is priced at the serving model's rates in `PRICES`, or left unpriced if the model isn't listed.
 
 ## Changelog
-- 0.1 (unreleased): first version.
+- 0.1 (unreleased): first version. The loop is now shared with [commercial-analyst](../commercial-analyst), and `eval` asks its questions at the same time.
 
 *Educational resource using synthetic data. Not financial, legal or compliance advice.*

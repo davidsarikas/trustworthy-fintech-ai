@@ -88,11 +88,11 @@ echo $?
 ### 6. Meet the agent (15 min)
 Read [`agents/growth-analyst/growth_analyst.py`](../../agents/growth-analyst/growth_analyst.py). Three things to find:
 - the system prompt is [`skills/growth-diagnosis/SKILL.md`](../../skills/growth-diagnosis/SKILL.md) plus a short rules block, so the method lives in one place;
-- the tools are whatever the MCP server offers, so there's no second copy of any calculation;
+- the tools come from the MCP server, so there's no second copy of any calculation;
 - every tool result is kept in the run record, which is what makes step 4's check possible afterwards.
 
 ```bash
-pytest agents
+pytest agents/growth-analyst
 ```
 **Expected:** `6 passed`, with no API key. A scripted model drives the real MCP server, and one test re-scores a recorded live run.
 

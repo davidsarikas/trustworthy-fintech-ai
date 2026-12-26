@@ -69,7 +69,8 @@ flowchart LR
   L --> T2[query_metric]
   L --> T3[funnel]
   L --> T4[decompose_change]
-  T1 & T2 & T3 & T4 --> A[agent over stdio]
+  L --> T5[unit_economics]
+  T1 & T2 & T3 & T4 & T5 --> A[agent over stdio]
 ```
 
 All of it is in [`server.py`](server.py):
@@ -80,21 +81,22 @@ All of it is in [`server.py`](server.py):
 - **Bounded results.** At most 200 rows; group by up to 2 entries. Rates and ratios are rounded to 4 decimal places, money to 2.
 - **Errors** come back as MCP tool errors (`is_error`) that list the allowed values, so the agent can correct itself.
 - **`decompose_change`** splits a rate metric's change into mix, rate and interaction effects across one dimension. It imports [`skills/growth-diagnosis/scripts/mix_rate.py`](../../skills/growth-diagnosis/scripts/mix_rate.py) rather than reimplementing it.
+- **`unit_economics`** shows what each group of customers cost to win and has earned back, after dispute losses. It flags groups that are too new to judge and costs that stand out. It imports [`unit_economics.py`](../../skills/unit-economics-review/scripts/unit_economics.py) from the unit-economics-review skill.
 - **No ground truth.** `ground_truth.json` is never read. A test checks that no tool output mentions patterns.
 
 ## Evaluation
 - **Acceptance criteria (strategy §6):** every tool is read-only, validates its inputs and returns bounded results; there's a unit test per tool; install is documented for Claude Code and Codex, and verified in both. Codex verification moved to v0.2 (21 Dec 2026).
-- **How to run the tests:** `pytest mcp`. This regenerates seed 42 into a temp folder, checks values against the data card, runs 11 bad-input cases, and calls the server over the real MCP protocol: in memory, and as a stdio subprocess launched from the repo root.
+- **How to run the tests:** `pytest mcp`. This regenerates seed 42 into a temp folder, checks values against the data card, runs 17 bad-input cases, and calls the server over the real MCP protocol: in memory, and as a stdio subprocess launched from the repo root.
 - **Last result:** see [STATUS.md](../../STATUS.md).
 
 ## Limitations
-- There's no cohort retention curve or experiment tool yet. Unit economics is limited to acquisition cost and contribution metrics; the R4 calculation script will supply the rest, imported rather than rewritten.
+- There's no cohort retention curve or experiment tool yet. Unit economics covers what has been earned so far, not a forecast.
 - Transaction metrics bucket by transaction week. Funnel and acquisition metrics bucket by signup week. Each result says which in `week_basis`.
-- Contribution excludes plan fees, float income and dispute losses (dispute cost is a separate metric).
+- Contribution metrics exclude plan fees, float income and dispute losses. `unit_economics` counts dispute losses, but not plan fees or float income.
 - Loading takes about 2 s on first call and holds the whole dataset (about 26 MB of CSV) in memory.
 - It's built for one synthetic dataset. It isn't a general SQL-over-CSV server.
 
 ## Changelog
-- 0.1 (unreleased): describe_dataset, query_metric with baseline comparison, funnel, decompose_change.
+- 0.1 (unreleased): describe_dataset, query_metric with baseline comparison, funnel, decompose_change, unit_economics.
 
 *Educational resource using synthetic data. Not financial, legal or compliance advice.*

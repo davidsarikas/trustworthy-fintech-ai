@@ -48,7 +48,12 @@ def test_describe_lists_metrics_dimensions_and_period():
 
 def test_no_ground_truth_leaks_through_any_tool():
     text = json.dumps(
-        [server.describe_dataset(), server.funnel(), server.query_metric("signups")]
+        [
+            server.describe_dataset(),
+            server.funnel(),
+            server.query_metric("signups"),
+            server.unit_economics("partner_id"),
+        ]
     ).lower()
     for leak in ("ground_truth", "pattern", "inject", "misconfig", "fraud", "srm", "trap"):
         assert leak not in text
@@ -114,6 +119,55 @@ def test_decompose_rejects_non_rates_and_bad_dimensions(args):
         server.decompose_change(*args, [40, 48], [30, 39])
 
 
+# --- unit_economics --------------------------------------------------------------------------
+
+
+def test_unit_economics_finds_p3_and_p5():
+    r = server.unit_economics("partner_id", filters={"channel": ["partner"]})
+    worst, p04 = r["groups"][0], next(g for g in r["groups"] if g["partner_id"] == "P04")
+    assert (worst["partner_id"], worst["earned_per_1_spent"]) == ("P07", 0.05)
+    assert worst["left_total_gbp"] == -58818.31  # same as the R4 script on its CSV example
+    assert p04["left_each_gbp"] > 0 and len(r["stands_out"]) == 1
+    assert "dispute_losses" in r["stands_out"][0] and "P04" in r["stands_out"][0]
+    assert p04["share_of_revenue"]["dispute_losses"] == 0.149
+    assert r["everyone"]["customers"] == sum(g["customers"] for g in r["groups"])
+
+
+def test_unit_economics_before_disputes_matches_query_metric():
+    # earned + dispute losses = the transaction contribution query_metric reports
+    groups = server.unit_economics("channel")["groups"]
+    contribution = {
+        r["channel"]: r["value"] for r in rows("contribution_per_signup_gbp", group_by=["channel"])
+    }
+    for g in groups:
+        before = g["earned_each_gbp"] + g["dispute_losses_gbp"] / g["customers"]
+        assert before == pytest.approx(contribution[g["channel"]], abs=0.011)
+
+
+def test_unit_economics_flags_new_customers_and_compares_fairly():
+    r = server.unit_economics("channel")
+    assert r["too_new"] == ["paid_social"] and r["suggested_week"] == 25
+    fair = server.unit_economics("channel", signed_up_before_week=r["suggested_week"])
+    social = next(g for g in fair["groups"] if g["channel"] == "paid_social")
+    assert social["earned_per_1_spent"] > 1 and fair["too_new"] == []
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        {"group_by": "corridor"},
+        {"group_by": "week"},
+        {"group_by": "channel", "signed_up_before_week": 0},
+        {"group_by": "channel", "signed_up_before_week": 52},
+        {"group_by": "channel", "filters": {"partner_id": ["P99"]}},
+        {"group_by": "channel", "filters": {"nope": ["x"]}},
+    ],
+)
+def test_unit_economics_rejects_bad_input(args):
+    with pytest.raises(ToolError):
+        server.unit_economics(**args)
+
+
 # --- funnel ----------------------------------------------------------------------------------
 
 
@@ -171,6 +225,7 @@ def test_in_memory_client_lists_read_only_tools_and_calls_one():
                 "query_metric",
                 "funnel",
                 "decompose_change",
+                "unit_economics",
             }
             assert all(t.annotations.read_only_hint for t in tools)
             ok = await c.call_tool("query_metric", {"metric": "signups", "weeks": [0, 0]})
