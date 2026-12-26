@@ -11,16 +11,16 @@ Type these two commands in Claude Code. They need access to this repo, so they w
 /plugin install fintech-product-skills@trustworthy-fintech-ai
 ```
 
-That installs both skills below. Then put a CSV in your project and ask "why did activation drop? The data is in signups.csv", or call one by name: `/fintech-product-skills:growth-diagnosis`. To install a single skill, or to use another client, copy its folder as its README describes.
+That installs all the skills below. Then put a CSV in your project and ask "why did activation drop? The data is in signups.csv", or call one by name: `/fintech-product-skills:growth-diagnosis`. To install a single skill, or to use another client, copy its folder as its README describes.
 
 ## Skills
 
 - [growth-diagnosis](growth-diagnosis/) (R5): give it a CSV export and it tells you why a conversion rate moved, when, and which segments are behind it. In progress.
 - [zero-to-one-bet-memo](zero-to-one-bet-memo/) (R3): a one-page memo for a new idea, with a calculated stop number, the riskiest assumption and the cheapest test, plus permission and loss checks for regulated products. In progress.
+- [unit-economics-review](unit-economics-review/) (R4): whether a customer, partner or segment earns back what they cost, how soon, and which assumption would change the answer. From a few figures or a CSV.
 
 ## Planned
 
-- R4 unit-economics-review (v0.2)
 - R6 experiment-readout (v0.3)
 - R7 fintech-ai-launch-review (v0.3)
 - R8 ai-eval-plan (v0.3)

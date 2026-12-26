@@ -6,11 +6,11 @@
     {
       "name": "fintech-product-skills",
       "source": "./skills",
-      "description": "Two skills: growth-diagnosis (why a metric moved: mix shift or rate change) and zero-to-one-bet-memo (a one-page bet memo with kill criteria). Educational, not legal, compliance or financial advice.",
+      "description": "Three skills: growth-diagnosis (why a metric moved: mix shift or rate change), zero-to-one-bet-memo (a one-page bet memo with kill criteria) and unit-economics-review (do customers earn back what they cost?). Educational, not legal, compliance or financial advice.",
       "author": { "name": "David Sarikas" },
       "homepage": "https://github.com/davidsarikas/trustworthy-fintech-ai/tree/main/skills",
       "license": "Apache-2.0",
-      "skills": ["./growth-diagnosis", "./zero-to-one-bet-memo"]
+      "skills": ["./growth-diagnosis", "./zero-to-one-bet-memo", "./unit-economics-review"]
     }
   ]
 }
