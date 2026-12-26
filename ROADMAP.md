@@ -21,7 +21,7 @@ Resource IDs (R1–R15) and their acceptance criteria are in [docs/strategy.md �
 | P1 | R4 unit-economics-review skill | R1 | v0.2 (built and tested in Claude Code) |
 | P1 | R10 commercial-analyst agent | R2, R4, R13 | v0.2 (built; live smoke eval passes on runs 2 and 3, see STATUS) |
 | P2 | R6 experiment-readout skill (built early, 26 Dec 2026) | R1 | v0.3 (built and tested in Claude Code) |
-| P2 | R7 fintech-ai-launch-review skill | — | v0.3 |
+| P2 | R7 fintech-ai-launch-review skill (built early, 26 Dec 2026) | — | v0.3 (built and tested in Claude Code) |
 | P2 | R8 ai-eval-plan skill | R12 | v0.3 |
 | P2 | R14 playbook cadence kit (built early, 26 Dec 2026) | R2 | v0.3 |
 | P2 | Release ZIPs (no-code path), Claude Code plugin marketplace, OpenAI adapter for agents | skills and agents exist | v0.3 |

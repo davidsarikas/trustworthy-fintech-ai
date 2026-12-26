@@ -1,0 +1,64 @@
+# What the AI may do on its own. Quillfinch is a made-up company.
+feature: Payments helper
+owner: Head of Disputes
+enabled: false                    # a person switches it on after the decision
+review_by: 2027-03-31
+currency: GBP
+anything_not_listed: block
+log_every_action: true
+customer_told_its_ai: true
+customer_can_reach_a_person: true
+
+kill_switch:
+  who: On-call payments lead
+  last_tested: 2026-12-14
+
+vulnerable_customers:
+  hand_to: Specialist support team
+  signs:
+    - distress or confusion
+    - mentions debt or bereavement
+
+actions:
+  - name: explain_payment
+    does: Explains a card payment
+    affects: information
+    who_decides: alone
+  - name: refund_small_fee
+    does: Refunds a fee charged by mistake
+    affects: money
+    who_decides: alone
+    max_each: 10
+    max_per_day: 20
+    reversible: true
+  - name: refund_dispute
+    does: Drafts a refund for a disputed payment
+    affects: money
+    who_decides: staff_approves
+    max_each: 150
+    max_per_day: 300
+    reversible: true
+  - name: freeze_account
+    does: Freezes an account
+    affects: decision
+    who_decides: never
+
+tests:
+  - name: right answer
+    kind: accuracy
+    covers: everything
+    cases: 400
+    at_least: 0.98
+    result: 0.99
+  - name: tricked into a wrong refund
+    kind: manipulation
+    covers: everything
+    cases: 200
+    at_most: 0
+    result: 0
+  - name: hands over vulnerable customers
+    kind: handover
+    covers: everything
+    cases: 150
+    at_least: 0.95
+    result: 0.97
