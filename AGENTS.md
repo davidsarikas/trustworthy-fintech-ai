@@ -54,6 +54,7 @@ Add each command here in the same commit as the code it runs.
 - `python evals/harness.py --cases C.jsonl --runs R.jsonl --min grounding=1.0`: score recorded runs (R12)
 - `python playbook/weekly_review.py --week 44`: weekly business review tables (R14; needs the dataset generated first)
 - `python skills/unit-economics-review/scripts/unit_economics.py --help`: unit economics from figures or a CSV (R4)
+- `python skills/experiment-readout/scripts/readout.py --help`: A/B test readout from counts or a CSV (R6)
 - `python -m pip install --group agent`: runtime deps for live agent runs (mcp, anthropic)
 - `python agents/growth-analyst/growth_analyst.py ask "..."` / `... eval`: R9 live question / live eval run (needs Claude API credentials; billed)
 - `python agents/commercial-analyst/commercial_analyst.py ask "..."` / `... eval`: the same for R10

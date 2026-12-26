@@ -63,7 +63,7 @@ On the Quillfinch dataset, with the [fintech-data server](../../mcp/fintech-data
 ## Limitations
 - **It can still state simple ratios it worked out itself**, such as "quadrupled" or "roughly half", although its rules say not to. Check those before you repeat them.
 - Without data it gives you a plan and asks for the figures it needs; it doesn't rank hypotheses until it has them.
-- It diagnoses one metric at a time. The CSV script says whether a change is bigger than chance would give, but it doesn't do forecasting or experiment readouts (that's the planned experiment-readout skill).
+- It diagnoses one metric at a time. The CSV script says whether a change is bigger than chance would give, but it doesn't do forecasting or experiment readouts (that's the [experiment-readout](../experiment-readout) skill).
 - **It finds one break.** If a rate moved twice, or drifted slowly, use `--split` or `--where` to look at each part. In a check on 300 random datasets with no real change, it raised a false alarm in 10.
 - **Column names and segment names go to your assistant**, with the totals. Rows don't, unless you or the assistant open the file.
 - The decomposition works on rates with a known denominator. Additive metrics (revenue, volume) need a different split.

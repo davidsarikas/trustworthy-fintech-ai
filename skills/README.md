@@ -18,10 +18,10 @@ That installs all the skills below. Then put a CSV in your project and ask "why 
 - [growth-diagnosis](growth-diagnosis/) (R5): give it a CSV export and it tells you why a conversion rate moved, when, and which segments are behind it. In progress.
 - [zero-to-one-bet-memo](zero-to-one-bet-memo/) (R3): a one-page memo for a new idea, with a calculated stop number, the riskiest assumption and the cheapest test, plus permission and loss checks for regulated products. In progress.
 - [unit-economics-review](unit-economics-review/) (R4): whether a customer, partner or segment earns back what they cost, how soon, and which assumption would change the answer. From a few figures or a CSV.
+- [experiment-readout](experiment-readout/) (R6): whether an A/B test is valid, big enough and won. Refuses to name a winner when it isn't. From counts or a CSV.
 
 ## Planned
 
-- R6 experiment-readout (v0.3)
 - R7 fintech-ai-launch-review (v0.3)
 - R8 ai-eval-plan (v0.3)
 
