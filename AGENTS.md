@@ -56,6 +56,7 @@ Add each command here in the same commit as the code it runs.
 - `python skills/unit-economics-review/scripts/unit_economics.py --help`: unit economics from figures or a CSV (R4)
 - `python skills/experiment-readout/scripts/readout.py --help`: A/B test readout from counts or a CSV (R6)
 - `python skills/fintech-ai-launch-review/scripts/autonomy_policy.py check <file>`: checks what an AI feature may do alone (R7)
+- `python skills/ai-eval-plan/scripts/eval_plan.py --risk wrong_fee=99% cases.jsonl`: how many cases a pass mark needs, and whether the cases work (R8)
 - `python -m pip install --group agent`: runtime deps for live agent runs (mcp, anthropic)
 - `python agents/growth-analyst/growth_analyst.py ask "..."` / `... eval`: R9 live question / live eval run (needs Claude API credentials; billed)
 - `python agents/commercial-analyst/commercial_analyst.py ask "..."` / `... eval`: the same for R10

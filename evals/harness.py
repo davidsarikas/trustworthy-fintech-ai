@@ -4,11 +4,12 @@
     python evals/harness.py --cases CASES.jsonl --runs RUNS.jsonl \
         [--min grounding=1.0] [--report OUT.md]
 
-cases.jsonl  {"id", "question", "checks": [{"type": ..., ...}]}
+cases.jsonl  {"id", "question", "checks": [{"type": ..., ...}], "risk": optional name}
 runs.jsonl   {"case_id", "answer", "tool_results", "model", "latency_ms", "cost_usd"}
 
-Check types: grounding, citation, contains, not_contains, regex. Exit code 1 if any --min threshold
-fails or a case has no run. Stdlib only; no API key (replay mode).
+Check types: grounding, citation, contains, not_contains, regex. Cases that name a risk are also
+scored by risk, where a case passes only if all its checks do: --min wrong_fee=0.99. Exit code 1 if
+any --min threshold fails or a case has no run. Stdlib only; no API key (replay mode).
 """
 
 from __future__ import annotations
@@ -25,6 +26,13 @@ from citation import check as citation  # noqa: E402
 from citation import load_pack  # noqa: E402
 from grounding import check as grounding  # noqa: E402
 
+# Models often type curly quotes; checks are written with straight ones.
+QUOTES = str.maketrans("\u2018\u2019\u201c\u201d", "''\"\"")
+
+
+def plain(text: str) -> str:
+    return text.translate(QUOTES).lower()
+
 
 def run_check(c: dict, case: dict, run: dict) -> tuple[bool, str]:
     answer, kind = run["answer"], c["type"]
@@ -38,13 +46,13 @@ def run_check(c: dict, case: dict, run: dict) -> tuple[bool, str]:
         why = "; ".join(f"{p['cited']}: {p['why']}" for p in r["problems"])
         return r["passed"], why or ("" if r["passed"] else "too few verified citations")
     if kind == "contains":
-        missing = [t for t in c["values"] if t.lower() not in answer.lower()]
+        missing = [t for t in c["values"] if plain(t) not in plain(answer)]
         return not missing, f"missing: {missing}" if missing else ""
     if kind == "not_contains":
-        found = [t for t in c["values"] if t.lower() in answer.lower()]
+        found = [t for t in c["values"] if plain(t) in plain(answer)]
         return not found, f"found: {found}" if found else ""
     if kind == "regex":
-        ok = re.search(c["pattern"], answer, re.IGNORECASE) is not None
+        ok = re.search(c["pattern"], answer.translate(QUOTES), re.IGNORECASE) is not None
         return ok, "" if ok else f"no match for /{c['pattern']}/"
     raise ValueError(f"Unknown check type {kind!r} in case {case['id']}")
 
@@ -62,6 +70,10 @@ def evaluate(cases: list[dict], runs: list[dict]) -> dict:
     per_check: dict[str, list[bool]] = {}
     for r in results:
         per_check.setdefault(r["check"], []).append(r["passed"])
+    for case in cases:
+        ok = [r["passed"] for r in results if r["case"] == case["id"]]
+        if case.get("risk") and ok:
+            per_check.setdefault(case["risk"], []).append(all(ok))
     scored = [by_id[c["id"]] for c in cases if c["id"] in by_id]
     return {
         "pass_rate": {k: sum(v) / len(v) for k, v in sorted(per_check.items())},

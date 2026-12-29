@@ -20,9 +20,6 @@ That installs all the skills below. Then put a CSV in your project and ask "why 
 - [unit-economics-review](unit-economics-review/) (R4): whether a customer, partner or segment earns back what they cost, how soon, and which assumption would change the answer. From a few figures or a CSV.
 - [experiment-readout](experiment-readout/) (R6): whether an A/B test is valid, big enough and won. Refuses to name a winner when it isn't. From counts or a CSV.
 - [fintech-ai-launch-review](fintech-ai-launch-review/) (R7): go or no-go for an AI feature, plus a policy file that says what it may do on its own. Not legal advice.
-
-## Planned
-
-- R8 ai-eval-plan (v0.3)
+- [ai-eval-plan](ai-eval-plan/) (R8): what to test in an AI feature, on how many cases, and what counts as a pass. Writes a plan and starter cases for the [eval harness](../evals/).
 
 Live state: [STATUS.md](../STATUS.md) · acceptance criteria: [docs/strategy.md §6](../docs/strategy.md#6-the-initial-15-resources)

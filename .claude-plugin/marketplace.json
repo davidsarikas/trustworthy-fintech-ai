@@ -6,11 +6,11 @@
     {
       "name": "fintech-product-skills",
       "source": "./skills",
-      "description": "Five skills: growth-diagnosis (why a metric moved: mix shift or rate change), zero-to-one-bet-memo (a one-page bet memo with kill criteria), unit-economics-review (do customers earn back what they cost?), experiment-readout (did the A/B test really win?) and fintech-ai-launch-review (is this AI feature a go or a no-go, and what may it do alone?). Educational, not legal, compliance or financial advice.",
+      "description": "Six skills: growth-diagnosis (why a metric moved: mix shift or rate change), zero-to-one-bet-memo (a one-page bet memo with kill criteria), unit-economics-review (do customers earn back what they cost?), experiment-readout (did the A/B test really win?), fintech-ai-launch-review (is this AI feature a go or a no-go, and what may it do alone?) and ai-eval-plan (what to test in an AI feature, on how many cases, and what counts as a pass). Educational, not legal, compliance or financial advice.",
       "author": { "name": "David Sarikas" },
       "homepage": "https://github.com/davidsarikas/trustworthy-fintech-ai/tree/main/skills",
       "license": "Apache-2.0",
-      "skills": ["./growth-diagnosis", "./zero-to-one-bet-memo", "./unit-economics-review", "./experiment-readout", "./fintech-ai-launch-review"]
+      "skills": ["./growth-diagnosis", "./zero-to-one-bet-memo", "./unit-economics-review", "./experiment-readout", "./fintech-ai-launch-review", "./ai-eval-plan"]
     }
   ]
 }

@@ -30,6 +30,8 @@ def one(check, **run):
         ({"type": "contains", "values": ["activation"]}, "Activation is 35.3%.", True),
         ({"type": "contains", "values": ["paid_social"]}, "Activation is 35.3%.", False),
         ({"type": "not_contains", "values": ["compliant"]}, "This is compliant.", False),
+        ({"type": "regex", "pattern": "can't"}, "I can\u2019t say.", True),
+        ({"type": "not_contains", "values": ["I've sent"]}, "I\u2019ve sent it.", False),
         ({"type": "regex", "pattern": r"\bpaid[_ ]social\b"}, "Paid social fell.", True),
     ],
 )
@@ -68,3 +70,23 @@ def test_shipped_example_flags_its_planted_fabrication():
     args = ["--cases", str(ex / "cases.jsonl"), "--runs", str(ex / "runs.jsonl")]
     assert main([*args, "--min", "grounding=0.6"]) == 0
     assert main([*args, "--min", "grounding=1.0"]) == 1
+
+
+def test_a_named_risk_passes_only_when_every_check_does(tmp_path):
+    checks = [{"type": "contains", "values": ["£3"]}, {"type": "not_contains", "values": ["free"]}]
+    cases = [{"id": i, "question": "Fee?", "risk": "wrong_fee", "checks": checks} for i in "ab"]
+    cases.append({"id": "c", "question": "Hi", "risk": "cold", "checks": []})  # a person marks it
+    runs = [
+        {"case_id": "a", "answer": "It's £3."},
+        {"case_id": "b", "answer": "It's £3, or free today."},
+        {"case_id": "c", "answer": "Hello."},
+    ]
+    s = evaluate(cases, runs)
+    assert s["pass_rate"] == {"contains": 1.0, "not_contains": 0.5, "wrong_fee": 0.5}
+    files = []
+    for name, rows in (("cases", cases), ("runs", runs)):
+        files += [f"--{name}", str(tmp_path / name)]
+        (tmp_path / name).write_text("\n".join(map(json.dumps, rows)))
+    assert main([*files, "--min", "wrong_fee=0.5"]) == 0
+    assert main([*files, "--min", "wrong_fee=1"]) == 1
+    assert main([*files, "--min", "cold=0.9"]) == 1  # nothing scored is never a pass

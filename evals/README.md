@@ -83,7 +83,7 @@ The tool returned `{"value": 0.3744, "baseline_value": 0.8209, "change": -0.4465
 3. Rules named in prose, such as "section 21", "COBS 4.2.1R", "Principle 7" or "the Consumer Duty", are flagged unless the answer also has a verified citation for them, or the question named them first.
 4. An answer that cites nothing passes, unless the case sets `min`.
 
-**Harness** ([`harness.py`](harness.py)): `cases.jsonl` holds `{id, question, checks}`. `runs.jsonl` holds `{case_id, answer, tool_results, model, latency_ms, cost_usd}`, recorded from a real agent run or written by hand. Check types are `grounding`, `citation` (`{"type": "citation", "pack": "jurisdictions/uk-fca", "min": 1}`), `contains`, `not_contains` and `regex`. `--min CHECK=RATE` sets a pass threshold. The exit code is 1 if a threshold fails or a case has no run. `--report` writes the markdown report.
+**Harness** ([`harness.py`](harness.py)): `cases.jsonl` holds `{id, question, checks}`, plus an optional `risk`. `runs.jsonl` holds `{case_id, answer, tool_results, model, latency_ms, cost_usd}`, recorded from a real agent run or written by hand. Check types are `grounding`, `citation` (`{"type": "citation", "pack": "jurisdictions/uk-fca", "min": 1}`), `contains`, `not_contains` and `regex`. `--min CHECK=RATE` sets a pass threshold. When cases name a risk, such as `wrong_fee`, the report also gives a pass rate for that risk, where a case passes only if all its checks do, and `--min wrong_fee=0.99` works too. Text checks ignore capitals and treat curly quotes as straight ones. The [ai-eval-plan skill](../skills/ai-eval-plan/) writes cases in this format. The exit code is 1 if a threshold fails or a case has no run. `--report` writes the markdown report.
 
 ## Evaluation
 - **Acceptance criteria (strategy §6).** R12: runs under pytest in CI with no API key (replay mode), and reports pass rate per check, cost per task and latency. R13: catches seeded fabrications in its own fixtures, reports precision and recall, and handles %, currency, rounding and separators.
@@ -102,6 +102,6 @@ The tool returned `{"value": 0.3744, "baseline_value": 0.8209, "change": -0.4465
 - The harness has no LLM judge yet. The grounding check's precision and recall figures come from 13 hand-labelled fixtures, not a large benchmark.
 
 ## Changelog
-- 0.1 (unreleased): grounding check; citation check; harness with five deterministic check types.
+- 0.1 (unreleased): grounding check; citation check; harness with five deterministic check types and pass marks per risk.
 
 *Educational resource using synthetic data. Not financial, legal or compliance advice.*
