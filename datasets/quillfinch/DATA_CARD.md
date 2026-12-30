@@ -86,5 +86,5 @@ These are the facts that evals check against. Each one is defined once in `gener
 ## Reproducibility
 
 - Stdlib-only Python 3.11+. Each table group uses its own seeded `random.Random` stream.
-- **Seed 42 is the reference dataset.** Its combined SHA-256 checksum is pinned in `test_dataset.py` and checked in CI on macOS and Linux with Python 3.11 and 3.14.
+- **Seed 42 is the reference dataset.** Its combined SHA-256 checksum is pinned in `test_dataset.py` and checked in CI with Python 3.11 and 3.14: on Linux for every push, and on macOS in manual runs.
 - When `generate.py` changes, the pinned checksum and the measured figures above are updated in the same commit.

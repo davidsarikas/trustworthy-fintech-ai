@@ -9,7 +9,7 @@ Every change follows these. Where this file and a resource's own README disagree
 - **Deterministic by default:** seeded data, and recorded replay fixtures for every agent, so CI needs no API key.
 - **No abstraction until there's a second real use.** No base classes with one subclass, no config for constants.
 - **Module boundaries:** a module imports siblings only through the dataset's public API or a shared calculation script (see AGENTS.md).
-- **Checks:** `ruff check`, `ruff format --check` and `pytest` in CI, on macOS and Linux.
+- **Checks:** `ruff check`, `ruff format --check` and `pytest` in CI: on Linux for every push, and on macOS too in the manual run before each release.
 - **Every non-trivial calculation** (a branch, a loop or money maths) has at least one test that fails if it breaks.
 
 ## Documentation
